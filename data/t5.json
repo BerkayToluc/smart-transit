@@ -1,0 +1,176 @@
+{
+  "besleme": {
+    "id": "t5",
+    "ad": "T5 Eminönü - Alibeyköy Cep Otogarı (Metro İstanbul, elle tanımlı)",
+    "veri_tarihi": "2026-11-29",
+    "kaynak": "Vikipedi https://tr.wikipedia.org/wiki/T5_(İstanbul_Tramvayı) ve istasyon sayfaları: 14 istasyon, 10,1 km, yolculuk süresi 32 dk, sefer sıklığı 10 dk; süreler mesafeyle orantılı dağıtıldı. İlk/son sefer saatleri (06:00-24:00) resmî tarifeden DOĞRULANMADI (dogrulanmadi); yerelde metro.istanbul ile karşılaştırılıp data dosyasında düzeltilmeli."
+  },
+  "kurum": {
+    "id": "metro_istanbul",
+    "ad": "Metro İstanbul",
+    "url": "https://www.metro.istanbul"
+  },
+  "istasyonlar": [
+    {
+      "id": "eminonu",
+      "ad": "Eminönü",
+      "enlem": 41.01833,
+      "boylam": 28.97,
+      "ofset_sn": 0
+    },
+    {
+      "id": "kucukpazar",
+      "ad": "Küçükpazar",
+      "enlem": 41.02139,
+      "boylam": 28.96306,
+      "ofset_sn": 140
+    },
+    {
+      "id": "cibali",
+      "ad": "Cibali",
+      "enlem": 41.02417,
+      "boylam": 28.96028,
+      "ofset_sn": 220
+    },
+    {
+      "id": "fener",
+      "ad": "Fener",
+      "enlem": 41.02861,
+      "boylam": 28.95444,
+      "ofset_sn": 370
+    },
+    {
+      "id": "balat",
+      "ad": "Balat",
+      "enlem": 41.03417,
+      "boylam": 28.94806,
+      "ofset_sn": 540
+    },
+    {
+      "id": "ayvansaray",
+      "ad": "Ayvansaray",
+      "enlem": 41.03972,
+      "boylam": 28.94389,
+      "ofset_sn": 690
+    },
+    {
+      "id": "feshane",
+      "ad": "Feshane",
+      "enlem": 41.04556,
+      "boylam": 28.93806,
+      "ofset_sn": 860
+    },
+    {
+      "id": "eyupsultan_teleferik",
+      "ad": "Eyüpsultan Teleferik",
+      "enlem": 41.05056,
+      "boylam": 28.93528,
+      "ofset_sn": 990
+    },
+    {
+      "id": "eyupsultan_devlet_hastanesi",
+      "ad": "Eyüpsultan Devlet Hastanesi",
+      "enlem": 41.05667,
+      "boylam": 28.94111,
+      "ofset_sn": 1170
+    },
+    {
+      "id": "silahtaraga_mahallesi",
+      "ad": "Silahtarağa Mahallesi",
+      "enlem": 41.06472,
+      "boylam": 28.94306,
+      "ofset_sn": 1360
+    },
+    {
+      "id": "universite",
+      "ad": "Üniversite",
+      "enlem": 41.06972,
+      "boylam": 28.94278,
+      "ofset_sn": 1480
+    },
+    {
+      "id": "alibeykoy_merkez",
+      "ad": "Alibeyköy Merkez",
+      "enlem": 41.07361,
+      "boylam": 28.94583,
+      "ofset_sn": 1590
+    },
+    {
+      "id": "alibeykoy_metro",
+      "ad": "Alibeyköy Metro",
+      "enlem": 41.07833,
+      "boylam": 28.94944,
+      "ofset_sn": 1720
+    },
+    {
+      "id": "alibeykoy_cep_otogari",
+      "ad": "Alibeyköy Cep Otogarı",
+      "enlem": 41.08694,
+      "boylam": 28.94389,
+      "ofset_sn": 1920
+    }
+  ],
+  "hizmetler": {
+    "her_gun": {
+      "gunler": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "aciklama": "Her gün"
+    }
+  },
+  "hatlar": [
+    {
+      "id": "t5",
+      "kisa_ad": "T5",
+      "uzun_ad": "Eminönü - Alibeyköy Cep Otogarı"
+    }
+  ],
+  "kaliplar": [
+    {
+      "id": "eminonu_alibeykoy_cep_otogari",
+      "hat": "t5",
+      "yon": 0,
+      "baslik": "Alibeyköy Cep Otogarı",
+      "nereden": "eminonu",
+      "nereye": "alibeykoy_cep_otogari",
+      "seferler": [
+        {
+          "hizmet": "her_gun",
+          "araliklar": [
+            {
+              "ilk": "06:00",
+              "son": "23:50",
+              "aralik_dk": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alibeykoy_cep_otogari_eminonu",
+      "hat": "t5",
+      "yon": 1,
+      "baslik": "Eminönü",
+      "nereden": "alibeykoy_cep_otogari",
+      "nereye": "eminonu",
+      "seferler": [
+        {
+          "hizmet": "her_gun",
+          "araliklar": [
+            {
+              "ilk": "06:00",
+              "son": "23:50",
+              "aralik_dk": 10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
