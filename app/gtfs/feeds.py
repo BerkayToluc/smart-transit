@@ -121,3 +121,23 @@ M11 = FeedConfig(
     ),
     mode_rules=ModeRules(name_modes=((r"^M11$", "metro"),)),
 )
+
+# T5 (Eminönü - Alibeyköy Cep Otogarı tramvayı): İBB çok modlu beslemesinde yok; Vikipedi'deki istasyon listesi, koordinat ve sıklıktan elle
+# tanımlanır (data/t5.json, scripts/rayli_olustur.py). İlk/son sefer saatleri resmî tarifeden doğrulanmadı (#80).
+T5 = FeedConfig(
+    feed_id="t5",
+    name="T5 Eminönü - Alibeyköy Cep Otogarı (Metro İstanbul, elle tanımlı)",
+    data_date=date(2026, 11, 29),
+    source_note="Vikipedi T5 (İstanbul Tramvayı); sıklık 10 dk, 32 dk; saatler doğrulanmadı. Çizelge kurallardan üretilir (data/t5.json).",
+    mode_rules=ModeRules(name_modes=((r"^T5$", "tram"),)),
+)
+
+# M5 Çekmeköy - Sultanbeyli uzatması: ana hat (Üsküdar - Çekmeköy) İBB beslemesinde; uzatma ayrı besleme olarak eklenir ve Çekmeköy'de
+# aktarmayla bağlanır (kesintisiz sefer modellenmedi). Bkz. data/m5_uzatma.json, scripts/rayli_olustur.py (#80).
+M5_UZATMA = FeedConfig(
+    feed_id="m5x",
+    name="M5 Çekmeköy - Sultanbeyli uzatması (Metro İstanbul, elle tanımlı)",
+    data_date=date(2026, 11, 29),
+    source_note="Vikipedi M5 (İstanbul Metrosu); Çekmeköy-Sultanbeyli 2024-2026'da açıldı; saatler doğrulanmadı. Çizelge data/m5_uzatma.json'dan.",
+    mode_rules=ModeRules(name_modes=((r"^M5$", "metro"),)),
+)

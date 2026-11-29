@@ -353,3 +353,24 @@ metrobüs hatları dahil). Seyrek duraklı metrobüsü Google Directions'a oturt
 - **Varsayımlar:** seferler uçtan uca kabul edilir (TCDD: ara istasyonlardan da tren başlar ve son istasyona kadar gider; bu kısmi seferler modellenmedi);
   iki yönde aynı istasyonlar arası süreler (son tren sütunundaki farklar) kullanılır; her gün aynı tarife.
 - **Yükleme:** `build_gtfs.py hepsi m11` ve `aktarma` (Gayrettepe M2 ile bağlanır).
+
+
+## T5 ve M5 Çekmeköy–Sultanbeyli uzatması, elle tanımlı (#80)
+
+- **Kaynak:** Vikipedi (tr.wikipedia.org, 29.11.2026): "T5 (İstanbul Tramvayı)" ve "M5 (İstanbul Metrosu)" sayfalarının istasyon sırası, durum ve
+  açılış tarihleri; istasyon sayfalarının koordinatları (5 hane). **T5:** 14 istasyon, 10,1 km, yolculuk süresi 32 dk, sefer sıklığı 10 dk
+  (Cibali–Alibeyköy 01.01.2021, Eminönü–Cibali 30.08.2023). **M5:** Çekmeköy–Samandıra Merkez 16.03.2024, Sancaktepe Şehir Hastanesi ve
+  Samandıra Merkez–Sultanbeyli 22.05.2026; sıklık pikte 4 dk 10 sn, diğer saatlerde 6 dk; tüm hat 36,3 km / 50 dk.
+- **Üretim:** `python scripts/rayli_olustur.py` -> `data/t5.json`, `data/m5_uzatma.json`. Süreler istasyonlar arası mesafeyle orantılı dağıtılır
+  (T5 toplam 32 dk'ya tamamlanır; M5 hat ortalamasıyla). `tests/test_rayli_veri.py` dosyaların betikle aynı olduğunu denetler.
+- **DOĞRULANMADI:** ilk/son sefer saatleri (06:00–24:00 varsayımı, M5 uzatması 6 dk sabit) resmî tarifeden okunmadı (metro.istanbul bulut
+  ortamından açılmıyor). Yerelde resmî saatlerle düzeltilmeli; düzeltince `besleme.kaynak` içindeki "dogrulanmadi" notu ve testteki denetim kaldırılır.
+- **M5 uzatması aktarmayla bağlanır:** ana hat (Üsküdar–Çekmeköy) İBB beslemesinde kalır, uzatma ayrı besleme (`m5x`) olarak Çekmeköy'de
+  ona yakın durak aktarmasıyla bağlanır. Gerçekte seferler kesintisizdir; planlayıcı bunu bir aktarma sayar (bekleme + aktarma cezası). Kesintisiz modelleme,
+  M5'in tamamını tek elle tanımlı hat olarak yazıp İBB'nin M5'ini dışlamayı gerektirir (ayrı karar).
+- **M4 Sabiha Gökçen:** Vikipedi'ye göre Tavşantepe–Sabiha Gökçen Havalimanı **2 Ekim 2022'de açıldı** (Fevzi Çakmak-Hastane, Yayalar-Şeyhli,
+  Kurtköy, Sabiha Gökçen); pikte 5, diğer saatlerde 10 dk, Kadıköy–Sabiha Gökçen 52 dk. İBB beslemesinin M4'ü Sabiha Gökçen'e uzanıyor mu,
+  yerelde doğrulanır (`durak --ad "Sabiha" --modlar metro`); uzanmıyorsa aynı betikle (`M4_UZATMA` listesi) eklenir. Koordinatlar:
+  Tavşantepe 40.88222, 29.24889; Fevzi Çakmak-Hastane 40.88889, 29.26250; Yayalar-Şeyhli 40.90389, 29.27556; Kurtköy 40.91000, 29.29667;
+  Sabiha Gökçen Havalimanı 40.90639, 29.31139.
+- **Yükleme:** `build_gtfs.py hepsi t5 m5x` ve `aktarma` (T5 Eminönü ve Küçükpazar–Haliç, Eyüpsultan Teleferik gibi yakın duraklarla bağlanır).

@@ -20,7 +20,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from app.gtfs import manual, vapur
-from app.gtfs.feeds import IBB_MULTIMODAL, IETT, M11, MARMARAY, VAPUR, FeedConfig
+from app.gtfs.feeds import IBB_MULTIMODAL, IETT, M11, M5_UZATMA, MARMARAY, T5, VAPUR, FeedConfig
 from app.gtfs.loader import EXCEL_SATIR_SINIRI, _veri_satiri_say
 from app.gtfs.rules import expand_frequency_starts
 from app.gtfs.textfix import ascii_katla
@@ -54,6 +54,8 @@ BESLEMELER: Dict[str, BeslemeKaynagi] = {
     "marmaray": BeslemeKaynagi(MARMARAY, "", os.path.join("gtfs_data", "marmaray"),
                                manuel=os.path.join(KOK, "data", "marmaray.json")),
     "m11": BeslemeKaynagi(M11, "", os.path.join("gtfs_data", "m11"), manuel=os.path.join(KOK, "data", "m11.json")),
+    "t5": BeslemeKaynagi(T5, "", os.path.join("gtfs_data", "t5"), manuel=os.path.join(KOK, "data", "t5.json")),
+    "m5x": BeslemeKaynagi(M5_UZATMA, "", os.path.join("gtfs_data", "m5x"), manuel=os.path.join(KOK, "data", "m5_uzatma.json")),
     "vapur": BeslemeKaynagi(VAPUR, "", os.path.join("gtfs_data", "vapur"),
                             manuel=os.path.join(KOK, "data", "vapur.json"), bicim="sefer"),
 }

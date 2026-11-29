@@ -1,0 +1,141 @@
+{
+  "besleme": {
+    "id": "m5x",
+    "ad": "M5 Çekmeköy - Sultanbeyli uzatması (Metro İstanbul, elle tanımlı)",
+    "veri_tarihi": "2026-11-29",
+    "kaynak": "Vikipedi https://tr.wikipedia.org/wiki/M5_(İstanbul_Metrosu): Çekmeköy - Samandıra Merkez 16.03.2024, Sancaktepe Şehir Hastanesi ve Samandıra Merkez - Sultanbeyli 22.05.2026; sıklık 6 dk (diğer saatler; pikte 4 dk 10 sn); süreler hat ortalamasından (36,3 km / 50 dk) mesafeyle ölçeklendi. Ana hat (Üsküdar - Çekmeköy) İBB beslemesinde; bu besleme Çekmeköy'de ona AKTARMAYLA bağlanır (kesintisiz sefer modellenmedi). İlk/son sefer saatleri (06:00-24:00) resmî tarifeden DOĞRULANMADI (dogrulanmadi); yerelde metro.istanbul ile karşılaştırılıp data dosyasında düzeltilmeli."
+  },
+  "kurum": {
+    "id": "metro_istanbul",
+    "ad": "Metro İstanbul",
+    "url": "https://www.metro.istanbul"
+  },
+  "istasyonlar": [
+    {
+      "id": "cekmekoy",
+      "ad": "Çekmeköy",
+      "enlem": 41.01444,
+      "boylam": 29.18917,
+      "ofset_sn": 0
+    },
+    {
+      "id": "meclis",
+      "ad": "Meclis",
+      "enlem": 41.00972,
+      "boylam": 29.19889,
+      "ofset_sn": 90
+    },
+    {
+      "id": "sarigazi",
+      "ad": "Sarıgazi",
+      "enlem": 41.01,
+      "boylam": 29.2125,
+      "ofset_sn": 180
+    },
+    {
+      "id": "sancaktepe_sehir_hastanesi",
+      "ad": "Sancaktepe Şehir Hastanesi",
+      "enlem": 41.00139,
+      "boylam": 29.21722,
+      "ofset_sn": 270
+    },
+    {
+      "id": "sancaktepe",
+      "ad": "Sancaktepe",
+      "enlem": 40.99222,
+      "boylam": 29.22889,
+      "ofset_sn": 390
+    },
+    {
+      "id": "samandira_merkez",
+      "ad": "Samandıra Merkez",
+      "enlem": 40.98361,
+      "boylam": 29.23139,
+      "ofset_sn": 480
+    },
+    {
+      "id": "veysel_karani",
+      "ad": "Veysel Karani",
+      "enlem": 40.96917,
+      "boylam": 29.23972,
+      "ofset_sn": 620
+    },
+    {
+      "id": "hasanpasa",
+      "ad": "Hasanpaşa",
+      "enlem": 40.96861,
+      "boylam": 29.25472,
+      "ofset_sn": 720
+    },
+    {
+      "id": "sultanbeyli",
+      "ad": "Sultanbeyli",
+      "enlem": 40.96611,
+      "boylam": 29.2725,
+      "ofset_sn": 850
+    }
+  ],
+  "hizmetler": {
+    "her_gun": {
+      "gunler": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "aciklama": "Her gün"
+    }
+  },
+  "hatlar": [
+    {
+      "id": "m5x",
+      "kisa_ad": "M5",
+      "uzun_ad": "Çekmeköy - Sultanbeyli (uzatma)"
+    }
+  ],
+  "kaliplar": [
+    {
+      "id": "cekmekoy_sultanbeyli",
+      "hat": "m5x",
+      "yon": 0,
+      "baslik": "Sultanbeyli",
+      "nereden": "cekmekoy",
+      "nereye": "sultanbeyli",
+      "seferler": [
+        {
+          "hizmet": "her_gun",
+          "araliklar": [
+            {
+              "ilk": "06:00",
+              "son": "23:45",
+              "aralik_dk": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sultanbeyli_cekmekoy",
+      "hat": "m5x",
+      "yon": 1,
+      "baslik": "Çekmeköy",
+      "nereden": "sultanbeyli",
+      "nereye": "cekmekoy",
+      "seferler": [
+        {
+          "hizmet": "her_gun",
+          "araliklar": [
+            {
+              "ilk": "06:00",
+              "son": "23:45",
+              "aralik_dk": 6
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
