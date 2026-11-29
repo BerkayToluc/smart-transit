@@ -1,4 +1,5 @@
 "use client";
+import { useDil } from "@/lib/i18n";
 import { hatRengi, yaziRengi } from "@/lib/modes";
 import type { Yolculuk } from "@/lib/plan";
 import { Otobus } from "@/components/rota/Ikonlar";
@@ -18,13 +19,14 @@ interface Props {
 
 /** Seçili rotadaki otobüs bacakları: her biri için "Otobüsleri gör". Panel burada açılır (adım listesindeki düğme de aynı paneli açar). */
 export default function CanliSerit({ yolculuk, acikAnahtar, onToggle, panel }: Props) {
+  const { t } = useDil();
   const bacaklar = otobusBacaklari(yolculuk);
   if (bacaklar.length === 0) return null;
   return (
-    <section aria-label="Canlı otobüsler" className="px-5 pt-5">
-      <h2 className="font-display text-xl font-bold text-murekkep">Canlı otobüsler</h2>
+    <section aria-label={t.serit.baslik} className="px-5 pt-5">
+      <h2 className="font-display text-xl font-bold text-murekkep">{t.serit.baslik}</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-murekkep-2">
-        Binmeniz gereken otobüslerin şu an nerede olduğunu ve durağa kaç dakikada geleceğini görün.
+        {t.serit.aciklama}
       </p>
       <ul className="m-0 mt-3 list-none space-y-2 p-0">
         {bacaklar.map(({ e, i }) => {
@@ -37,11 +39,11 @@ export default function CanliSerit({ yolculuk, acikAnahtar, onToggle, panel }: P
                   className="tnum inline-flex min-w-[3rem] justify-center rounded-md px-2 py-1.5 text-sm font-bold"
                   style={{ background: renk, color: yaziRengi(renk) }}
                 >
-                  {e.route_short_name || "Otobüs"}
+                  {e.route_short_name || t.serit.otobus}
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-semibold text-murekkep">{e.from.name}</p>
-                  <p className="truncate text-[12px] text-murekkep-2">durağından biniş</p>
+                  <p className="truncate text-[12px] text-murekkep-2">{t.serit.binis}</p>
                 </div>
                 <button
                   type="button"
@@ -52,7 +54,7 @@ export default function CanliSerit({ yolculuk, acikAnahtar, onToggle, panel }: P
                   }`}
                 >
                   <Otobus className="text-base" />
-                  {acik ? "Gizle" : "Otobüsleri gör"}
+                  {acik ? t.serit.gizle : t.serit.gor}
                 </button>
               </div>
               {acik && <div className="mt-2">{panel}</div>}

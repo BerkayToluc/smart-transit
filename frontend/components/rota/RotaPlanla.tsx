@@ -1,9 +1,12 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGoogleHarita } from "@/lib/google";
+import { istanbulSaati } from "@/lib/format";
+import { konumumMu } from "@/lib/i18n/dil";
+import { mesajlar, useDil } from "@/lib/i18n";
 import { MODLAR } from "@/lib/modes";
 import {
-  PlanHatasi, planIste, yaklasanIste, type Etap, type Mod, type Nokta, type PlanYaniti, type Tercih, type YakinKatmanVeri, type YaklasanYaniti,
+  PlanHatasi, nedenMetni, planIste, yaklasanIste, type Etap, type Mod, type Nokta, type PlanYaniti, type Tercih, type YakinKatmanVeri, type YaklasanYaniti,
 } from "@/lib/plan";
 import HaritaHataSiniri from "@/components/rota/HaritaHataSiniri";
 import Cekmece, { type Olcu } from "@/components/rota/Cekmece";
@@ -14,6 +17,7 @@ import SecenekListesi from "@/components/rota/SecenekListesi";
 import CanliSerit from "@/components/rota/CanliSerit";
 import YaklasanPanel from "@/components/rota/Yaklasan";
 import PaylasDugmesi from "@/components/rota/PaylasDugmesi";
+import DilSecici from "@/components/rota/DilSecici";
 import TemaSecici from "@/components/rota/TemaSecici";
 import { baglantiCoz, baglantiOlustur, type UrlDurum, type UrlYer } from "@/lib/baglanti";
 import { useYerler, yerOlustur } from "@/lib/yerler";
@@ -25,11 +29,11 @@ interface Yer {
   nokta: Nokta | null;
 }
 const BOS: Yer = { metin: "", nokta: null };
-/** Anı İstanbul saatiyle "19:08" olarak yazar (tarayıcı saat diliminden bağımsız). */
-const saatDk = (ms: number) => new Date(ms + 3 * 3600 * 1000).toISOString().slice(11, 16);
+const saatDk = istanbulSaati;
 
 export default function RotaPlanla() {
   const { isLoaded, durum } = useGoogleHarita();
+  const { t } = useDil();
   const [bas, setBas] = useState<Yer>(BOS);
   const [bit, setBit] = useState<Yer>(BOS);
   const [zaman, setZaman] = useState<ZamanDurumu>({ tip: "simdi", deger: "" });
@@ -87,7 +91,7 @@ export default function RotaPlanla() {
         setCanli(null);
       } catch (e) {
         if ((e as Error).name === "AbortError") return;
-        setVeri({ istek, sonuc: null, hata: e instanceof PlanHatasi ? e.message : "Beklenmeyen bir hata oluştu." });
+        setVeri({ istek, sonuc: null, hata: e instanceof PlanHatasi ? e.message : mesajlar().genel.beklenmeyenHata });
       }
     }, 250);
     return () => {
@@ -111,7 +115,7 @@ export default function RotaPlanla() {
         setCanliVeri({ anahtar: canliSecimAnahtari, yanit, hata: null });
       } catch (e) {
         if ((e as Error).name === "AbortError") return;
-        setCanliVeri({ anahtar: canliSecimAnahtari, yanit: null, hata: e instanceof PlanHatasi ? e.message : "Canlı veri alınamadı." });
+        setCanliVeri({ anahtar: canliSecimAnahtari, yanit: null, hata: e instanceof PlanHatasi ? e.message : mesajlar().planla.canliAlinamadi });
       }
     };
     void getir();
@@ -188,7 +192,7 @@ export default function RotaPlanla() {
   // Plan formu <-> adres çubuğu (paylaşılabilir bağlantı, lib/baglanti.ts). Açılışta URL okunur; sonra durum URL'ye yazılır.
   const durumUygula = useCallback((d: UrlDurum) => {
     const yerOf = (y: UrlYer | null): Yer =>
-      y ? { metin: y.ad || `${y.lat.toFixed(5)}, ${y.lng.toFixed(5)}`, nokta: { lat: y.lat, lng: y.lng, name: y.ad || "Seçilen nokta" } } : BOS;
+      y ? { metin: y.ad || `${y.lat.toFixed(5)}, ${y.lng.toFixed(5)}`, nokta: { lat: y.lat, lng: y.lng, name: y.ad || mesajlar().planla.secilenNokta } } : BOS;
     setBas(yerOf(d.bas));
     setBit(yerOf(d.bit));
     setZaman(d.zaman);
@@ -224,22 +228,22 @@ export default function RotaPlanla() {
   const konumum = useCallback(() => {
     setKonumHatasi(null);
     if (!navigator.geolocation) {
-      setKonumHatasi("Bu tarayıcı konum bilgisini vermiyor.");
+      setKonumHatasi(t.planla.konumYok);
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (p) => setBas({ metin: "Konumum", nokta: { lat: p.coords.latitude, lng: p.coords.longitude, name: "Konumum" } }),
-      () => setKonumHatasi("Konumunuza erişilemedi. Tarayıcı ayarlarından konum iznini açın."),
+      (p) => setBas({ metin: t.planla.konumum, nokta: { lat: p.coords.latitude, lng: p.coords.longitude, name: t.planla.konumum } }),
+      () => setKonumHatasi(t.planla.konumHata),
       { enableHighAccuracy: true, timeout: 8000 },
     );
-  }, []);
+  }, [t]);
 
   // Rota bulununca iki uç nokta "son aramalar"a eklenir (Konumum hariç: her seferinde değişir)
   const sonEkle = yerler.sonEkle;
   useEffect(() => {
     if (!veri?.sonuc?.itineraries.length) return;
     for (const y of [bas, bit]) {
-      if (y.nokta && y.metin.trim() && y.metin.trim() !== "Konumum") sonEkle(yerOlustur(y.metin.trim(), y.nokta.lat, y.nokta.lng));
+      if (y.nokta && y.metin.trim() && !konumumMu(y.metin)) sonEkle(yerOlustur(y.metin.trim(), y.nokta.lat, y.nokta.lng));
     }
     // yalnızca yeni bir sonuç geldiğinde çalışır
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -281,12 +285,15 @@ export default function RotaPlanla() {
           <header className="flex items-start justify-between gap-3 px-5 pb-1 pt-1 md:pt-8">
             <div className="min-w-0">
             <h1 className="font-display text-[1.7rem] font-extrabold leading-none text-murekkep">smarttransit</h1>
-            <p className="mt-1.5 hidden text-[15px] text-murekkep-2 md:block">Metro, tramvay, Marmaray, vapur ve otobüsle İstanbul&apos;da nereye gidiyorsunuz?</p>
+            <p className="mt-1.5 hidden text-[15px] text-murekkep-2 md:block">{t.planla.slogan}</p>
             </div>
-            <TemaSecici />
+            <div className="flex shrink-0 items-center gap-1.5">
+              <DilSecici />
+              <TemaSecici />
+            </div>
           </header>
 
-          <section aria-label="Nereden nereye" className="px-5 pt-4">
+          <section aria-label={t.planla.nereyeNereden} className="px-5 pt-4">
             <div className="relative flex items-stretch gap-1 rounded-2xl bg-yuzey p-2 shadow-[var(--gol)]">
               <div className="relative flex w-7 shrink-0 flex-col items-center justify-center" aria-hidden="true">
                 <span className="h-3 w-3 rounded-full border-[3px] border-murekkep bg-yuzey" />
@@ -298,8 +305,8 @@ export default function RotaPlanla() {
                   secili={!!bas.nokta}
                   nokta={bas.nokta}
                   id="nereden"
-                  etiket="Nereden"
-                  yerTutucu="Nereden: adres, yer ya da enlem,boylam"
+                  etiket={t.planla.nereden}
+                  yerTutucu={t.planla.neredenYerTutucu}
                   deger={bas.metin}
                   googleHazir={isLoaded}
                   onDeger={(metin) => setBas((y) => ({ ...y, metin }))}
@@ -311,8 +318,8 @@ export default function RotaPlanla() {
                   secili={!!bit.nokta}
                   nokta={bit.nokta}
                   id="nereye"
-                  etiket="Nereye"
-                  yerTutucu="Nereye"
+                  etiket={t.planla.nereye}
+                  yerTutucu={t.planla.nereyeYerTutucu}
                   deger={bit.metin}
                   googleHazir={isLoaded}
                   onDeger={(metin) => setBit((y) => ({ ...y, metin }))}
@@ -322,22 +329,22 @@ export default function RotaPlanla() {
               <button
                 type="button"
                 onClick={degistir}
-                aria-label="Başlangıç ve varışı değiştir"
-                title="Başlangıç ve varışı değiştir"
+                aria-label={t.planla.degistir}
+                title={t.planla.degistir}
                 className="my-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl text-bogaz transition-colors hover:bg-yuzey-2"
               >
                 <Degistir />
               </button>
             </div>
             {(yerler.depo.ev || yerler.depo.is) && (
-              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Kayıtlı yerlere git">
+              <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t.planla.kayitliGrup}>
                 {yerler.depo.ev && (
                   <button
                     type="button"
                     onClick={() => hizliGit(yerler.depo.ev!)}
                     className="inline-flex items-center gap-1.5 rounded-full bg-yuzey px-3.5 py-1.5 text-[13px] font-semibold text-murekkep shadow-[var(--gol)] transition-colors hover:bg-yuzey-2"
                   >
-                    <Ev className="text-base text-bogaz" /> Eve git
+                    <Ev className="text-base text-bogaz" /> {t.planla.eveGit}
                   </button>
                 )}
                 {yerler.depo.is && (
@@ -346,20 +353,18 @@ export default function RotaPlanla() {
                     onClick={() => hizliGit(yerler.depo.is!)}
                     className="inline-flex items-center gap-1.5 rounded-full bg-yuzey px-3.5 py-1.5 text-[13px] font-semibold text-murekkep shadow-[var(--gol)] transition-colors hover:bg-yuzey-2"
                   >
-                    <Is className="text-base text-bogaz" /> İşe git
+                    <Is className="text-base text-bogaz" /> {t.planla.iseGit}
                   </button>
                 )}
               </div>
             )}
             {((bas.nokta && !bit.nokta && !bit.metin.trim()) || (bit.nokta && !bas.nokta && !bas.metin.trim())) && (
               <p className="mt-2 text-[13px] text-murekkep-2" role="status">
-                {bit.nokta
-                  ? "Nereden alanını da seçin ya da konum düğmesine basın; rota iki yer de seçilince kendiliğinden çıkar."
-                  : "Nereye alanını da seçin; rota iki yer de seçilince kendiliğinden çıkar."}
+                {bit.nokta ? t.planla.neredenEksik : t.planla.nereyeEksik}
               </p>
             )}
             {((bas.metin.trim() && !bas.nokta) || (bit.metin.trim() && !bit.nokta)) && (
-              <p className="mt-2 text-[13px] text-murekkep-2">Yazdığınız yeri listeden seçin ya da Enter&apos;a basın; ilk öneri seçilir.</p>
+              <p className="mt-2 text-[13px] text-murekkep-2">{t.planla.listedenSec}</p>
             )}
             {konumHatasi && (
               <p role="alert" className="mt-2 text-[13px] text-hata">
@@ -368,7 +373,7 @@ export default function RotaPlanla() {
             )}
           </section>
 
-          <section aria-label="Zaman ve tercihler" className="space-y-3 px-5 pt-4">
+          <section aria-label={t.planla.zamanTercih} className="space-y-3 px-5 pt-4">
             <ZamanSecici zaman={zaman} onDegis={setZaman} />
             <TercihSecici tercih={tercih} onDegis={setTercih} />
             <ModSecici secili={modlar} onDegis={setModlar} />
@@ -377,8 +382,9 @@ export default function RotaPlanla() {
           <section ref={sonucRef} aria-live="polite" aria-busy={yukleniyor} className="mt-5">
             {!istek && (
               <p className="px-5 text-[13px] leading-relaxed text-murekkep-2">
-                Başlangıç ve varışı yazıp listeden seçin ya da <span className="tnum">41.037, 28.985</span> gibi bir koordinat girin.
-                Rota çıkınca binmeniz gereken otobüslerin canlı konumlarını burada görebilirsiniz.
+                {t.planla.bos1}
+                <span className="tnum">41.037, 28.985</span>
+                {t.planla.bos2}
               </p>
             )}
 
@@ -390,7 +396,7 @@ export default function RotaPlanla() {
               <div role="alert" className="mx-5 flex gap-3 rounded-2xl bg-hata-zemin p-4 text-hata">
                 <Uyari className="mt-0.5 shrink-0 text-xl" />
                 <div className="min-w-0">
-                  <p className="text-[15px] font-semibold">Rota hesaplanamadı</p>
+                  <p className="text-[15px] font-semibold">{t.planla.hesapHata}</p>
                   <p className="mt-1 text-sm leading-relaxed">{hata}</p>
                   <button
                     type="button"
@@ -400,7 +406,7 @@ export default function RotaPlanla() {
                     }}
                     className="mt-3 rounded-full border border-current px-3.5 py-1.5 text-sm font-semibold"
                   >
-                    Tekrar dene
+                    {t.genel.tekrarDene}
                   </button>
                 </div>
               </div>
@@ -408,15 +414,15 @@ export default function RotaPlanla() {
 
             {sonuc && !sonucVar && (
               <div className="mx-5 rounded-2xl bg-yuzey p-4">
-                <p className="text-[15px] font-semibold text-murekkep">Bu iki nokta arasında rota yok</p>
-                <p className="mt-1 text-sm leading-relaxed text-murekkep-2">{sonuc.mesaj}</p>
+                <p className="text-[15px] font-semibold text-murekkep">{t.planla.rotaYok}</p>
+                <p className="mt-1 text-sm leading-relaxed text-murekkep-2">{nedenMetni(t, sonuc.neden, sonuc.mesaj, maxYurume)}</p>
                 {(sonuc.neden === "baslangicta_durak_yok" || sonuc.neden === "varista_durak_yok") && maxYurume < 1500 && (
                   <button
                     type="button"
                     onClick={() => setMaxYurume(1500)}
                     className="mt-3 rounded-full bg-murekkep px-3.5 py-2 text-sm font-semibold text-yuzey"
                   >
-                    1,5 km yürümeyi de dene
+                    {t.planla.yurume15}
                   </button>
                 )}
                 {sonuc.neden === "baglanti_yok" && modlar.size < MODLAR.length && (
@@ -425,7 +431,7 @@ export default function RotaPlanla() {
                     onClick={() => setModlar(new Set(MODLAR.map((m) => m.id)))}
                     className="mt-3 rounded-full bg-murekkep px-3.5 py-2 text-sm font-semibold text-yuzey"
                   >
-                    Tüm ulaşım türlerini aç
+                    {t.planla.tumModlar}
                   </button>
                 )}
               </div>
@@ -445,18 +451,18 @@ export default function RotaPlanla() {
             {sonucVar && sonuc && (
               <div className={`mt-5 transition-opacity ${yukleniyor ? "opacity-60" : ""}`}>
                 <div className="flex items-center justify-between gap-3 px-5 pb-2">
-                  <h2 className="text-sm font-semibold text-murekkep-2">{sonuc.itineraries.length} seçenek</h2>
-                  <PaylasDugmesi baslik={`Rota: ${bas.metin.trim()} → ${bit.metin.trim()}`} konumumGizli={bas.metin.trim() === "Konumum"} />
+                  <h2 className="text-sm font-semibold text-murekkep-2">{t.planla.secenekSayisi(sonuc.itineraries.length)}</h2>
+                  <PaylasDugmesi baslik={t.planla.paylasBaslik(bas.metin.trim(), bit.metin.trim())} konumumGizli={konumumMu(bas.metin)} />
                 </div>
                 {canliVar && (
                   <p className="flex flex-wrap items-center gap-x-2 px-5 pb-2 text-[12px] text-murekkep-3">
-                    <span>Canlı bilgi {veri?.zaman ? saatDk(veri.zaman) : ""} itibarıyla</span>
+                    <span>{t.planla.canliBilgi(veri?.zaman ? saatDk(veri.zaman) : "")}</span>
                     <button
                       type="button"
                       onClick={() => setTekrar((t) => t + 1)}
                       className="rounded-md px-1.5 py-0.5 font-semibold text-bogaz hover:underline"
                     >
-                      Yenile
+                      {t.genel.yenile}
                     </button>
                   </p>
                 )}
@@ -487,8 +493,9 @@ export default function RotaPlanla() {
 }
 
 function YuklemeIskeleti() {
+  const { t } = useDil();
   return (
-    <div className="px-5" role="status" aria-label="Rotalar hesaplanıyor">
+    <div className="px-5" role="status" aria-label={t.planla.hesaplaniyor}>
       {[0, 1].map((i) => (
         <div key={i} className="mb-3 animate-pulse rounded-2xl bg-yuzey p-4">
           <div className="h-8 w-24 rounded-lg bg-cizgi" />

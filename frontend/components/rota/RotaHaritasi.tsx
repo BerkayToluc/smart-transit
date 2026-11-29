@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { GECE_STILI, GUNDUZ_STILI } from "@/lib/haritaStili";
+import { useDil } from "@/lib/i18n";
 import { useTema } from "@/lib/tema";
 import { GoogleMap } from "@react-google-maps/api";
 import { hatRengi, renkCoz, yaziRengi } from "@/lib/modes";
@@ -135,6 +136,7 @@ interface Props {
 export default function RotaHaritasi({ araclar, odak, durum, yolculuk, baslangic, varis, olcu, yakin = null, yakinSecili = null, onYakinSec, onYakinYurume, onYurume }: Props) {
   const [harita, setHarita] = useState<google.maps.Map | null>(null);
   const { etkin: tema } = useTema();
+  const { t } = useDil();
   const karanlik = tema === "koyu";
   const onYurumeRef = useRef(onYurume);
   useEffect(() => {
@@ -224,14 +226,14 @@ export default function RotaHaritasi({ araclar, odak, durum, yolculuk, baslangic
       isaret(e.from, nokta, e.from.name, 5);
       isaret(e.to, nokta, e.to.name, 5);
     });
-    if (baslangic) isaret(baslangic, karanlik ? daire("#e8f0f3", "#06121a", 8, 3) : daire("#0c2a38", "#ffffff", 8, 3), "Başlangıç", 10);
-    if (varis) isaret(varis, daire("#f59f0f", "#0c2a38", 9, 3), "Varış", 10);
+    if (baslangic) isaret(baslangic, karanlik ? daire("#e8f0f3", "#06121a", 8, 3) : daire("#0c2a38", "#ffffff", 8, 3), t.harita.baslangic, 10);
+    if (varis) isaret(varis, daire("#f59f0f", "#0c2a38", 9, 3), t.harita.varis, 10);
 
     return () => {
       iptal = true;
       nesneler.forEach((n) => n.setMap(null));
     };
-  }, [harita, yolculuk, baslangic, varis, karanlik]);
+  }, [harita, yolculuk, baslangic, varis, karanlik, t]);
 
   // Canlı araç işaretçileri (rota çizgisinden bağımsız; 10 sn'lik yenilemede yalnız bunlar yeniden çizilir)
   useEffect(() => {
@@ -250,13 +252,13 @@ export default function RotaHaritasi({ araclar, odak, durum, yolculuk, baslangic
           strokeWeight: a.dakika != null ? 4 : 2,
         },
         label: { text: a.hat.slice(0, 4), color: yaziRengi(renk), fontSize: "10px", fontWeight: "700" },
-        title: `${a.hat}, kapı ${a.kapi}${a.dakika != null ? `, ${a.dakika} dk` : ""}`,
+        title: t.harita.arac(a.hat, a.kapi, a.dakika),
         zIndex: 20,
         clickable: false,
       });
     });
     return () => isaretler.forEach((m) => m.setMap(null));
-  }, [harita, araclar, tema]);
+  }, [harita, araclar, tema, t]);
 
   // "Otobüsleri gör" açılınca biniş durağı ve en yakın araçlar ekrana sığdırılır (yalnızca bir kez; 10 sn'lik yenilemede değil)
   const sonOdak = useRef("");
@@ -274,13 +276,12 @@ export default function RotaHaritasi({ araclar, odak, durum, yolculuk, baslangic
       <div className="absolute inset-0 grid place-items-center bg-sis p-8 text-center" role="status">
         <div className="max-w-sm md:ml-[26rem]">
           {durum === "yukleniyor" ? (
-            <p className="text-sm text-murekkep-2">Harita yükleniyor…</p>
+            <p className="text-sm text-murekkep-2">{t.harita.yukleniyor}</p>
           ) : (
             <>
-              <p className="text-[15px] font-semibold text-murekkep">Harita kullanılamıyor</p>
+              <p className="text-[15px] font-semibold text-murekkep">{t.harita.kullanilamiyor}</p>
               <p className="mt-1 text-sm leading-relaxed text-murekkep-2">
-                Google Haritalar yüklenemedi ya da anahtar kabul edilmedi. Rota adımları soldaki listede görünür; yer araması için
-                enlem ve boylam girebilirsiniz.
+                {t.harita.kullanilamiyorAciklama}
               </p>
             </>
           )}

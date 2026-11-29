@@ -1,20 +1,30 @@
-// Mod ve hat görünümü: Türkçe adlar, hat renkleri, yazı rengi seçimi.
+// Mod ve hat görünümü: mod listesi, hat renkleri, yazı rengi seçimi. Mod adları dil kataloğundadır (lib/i18n).
+import type { Mesajlar } from "@/lib/i18n/tr";
 import type { Mod } from "@/lib/plan";
 
-export const MODLAR: { id: Mod; ad: string; kisa: string }[] = [
-  { id: "metro", ad: "Metro", kisa: "Metro" },
-  { id: "tram", ad: "Tramvay", kisa: "Tramvay" },
-  { id: "rail", ad: "Marmaray ve banliyö", kisa: "Marmaray" },
-  { id: "ferry", ad: "Vapur", kisa: "Vapur" },
-  { id: "metrobus", ad: "Metrobüs", kisa: "Metrobüs" },
-  { id: "bus", ad: "Otobüs", kisa: "Otobüs" },
-  { id: "funicular", ad: "Füniküler", kisa: "Füniküler" },
-  { id: "cable_car", ad: "Teleferik", kisa: "Teleferik" },
+export const MODLAR: { id: Mod }[] = [
+  { id: "metro" },
+  { id: "tram" },
+  { id: "rail" },
+  { id: "ferry" },
+  { id: "metrobus" },
+  { id: "bus" },
+  { id: "funicular" },
+  { id: "cable_car" },
 ];
 
-export function modAdi(mod: string): string {
-  if (mod === "walk") return "Yürüme";
-  return MODLAR.find((m) => m.id === mod)?.ad ?? mod;
+type ModAdlari = Mesajlar["mod"];
+const modKaydi = (t: Mesajlar, mod: string) => (mod === "walk" ? null : (t.mod[mod as Exclude<keyof ModAdlari, "walk">] ?? null));
+
+/** Modun tam adı ("Marmaray ve banliyö"); bilinmeyen mod kimliği olduğu gibi döner. */
+export function modAdi(t: Mesajlar, mod: string): string {
+  if (mod === "walk") return t.mod.walk;
+  return modKaydi(t, mod)?.ad ?? mod;
+}
+
+/** Modun kısa adı ("Marmaray"): zaman şeridi etiketi, mod seçici. */
+export function modKisa(t: Mesajlar, mod: string): string | null {
+  return modKaydi(t, mod)?.kisa ?? null;
 }
 
 // Metro İstanbul hatlarının yaklaşık işletme renkleri (kısa ada göre). Eşleşmeyenler mod rengini alır.

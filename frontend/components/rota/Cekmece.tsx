@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useMedya, usePencereYuksekligi } from "@/lib/hooks";
+import { useDil } from "@/lib/i18n";
 
 const ORANLAR = [0.3, 0.58, 0.92]; // telefonda çekmecenin ekran yüksekliğine oranı (üç duruş)
 export const PANEL_GENISLIK = 416; // masaüstü paneli, px (26rem)
@@ -12,6 +13,7 @@ export interface Olcu {
 
 /** Masaüstünde sol panel; telefonda sürüklenebilir alt çekmece. */
 export default function Cekmece({ children, onOlcu }: { children: React.ReactNode; onOlcu: (o: Olcu) => void }) {
+  const { t } = useDil();
   const [adim, setAdim] = useState(1);
   const [surukle, setSurukle] = useState<number | null>(null); // sürüklerken anlık yükseklik (px)
   const pencereY = usePencereYuksekligi();
@@ -54,7 +56,7 @@ export default function Cekmece({ children, onOlcu }: { children: React.ReactNod
 
   return (
     <aside
-      aria-label="Rota planlayıcı"
+      aria-label={t.cekmece.etiket}
       className="fixed inset-x-0 bottom-0 z-30 flex flex-col rounded-t-[28px] bg-sis shadow-[var(--gol)] md:inset-y-0 md:left-0 md:right-auto md:w-[26rem] md:rounded-none md:!h-auto"
       style={{ height: mobil ? yukseklik : undefined, transition: surukle == null ? "height 260ms cubic-bezier(0.2,0.7,0.2,1)" : "none" }}
     >
@@ -67,7 +69,7 @@ export default function Cekmece({ children, onOlcu }: { children: React.ReactNod
       >
         <button
           type="button"
-          aria-label="Paneli büyüt ya da küçült"
+          aria-label={t.cekmece.surukle}
           onClick={() => setAdim((a) => (a + 1) % ORANLAR.length)}
           className="h-1.5 w-12 rounded-full bg-cizgi"
         />

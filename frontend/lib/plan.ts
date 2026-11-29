@@ -1,5 +1,7 @@
 // /api/plan istemcisi ve yanıt tipleri (sözleşme: docs/schema.md "POST /api/plan").
 import { API_BASE, apiUrl } from "@/lib/api";
+import { mesajlar } from "@/lib/i18n";
+import type { Mesajlar } from "@/lib/i18n/tr";
 
 export type Mod = "bus" | "metrobus" | "metro" | "tram" | "funicular" | "cable_car" | "rail" | "ferry";
 export type Tercih = "fastest" | "fewest_transfers" | "least_walking";
@@ -94,28 +96,19 @@ export class PlanHatasi extends Error {
   }
 }
 
-const ALAN_ADLARI: Record<string, string> = {
-  origin: "Başlangıç noktası",
-  dest: "Varış noktası",
-  lat: "enlemi",
-  lng: "boylamı",
-  max_transfers: "En çok aktarma",
-  max_walk_m: "En çok yürüme",
-  depart_at: "Kalkış zamanı",
-  modes: "Ulaşım türü",
-};
-
 /** FastAPI doğrulama (422) hatasını kullanıcıya anlaşılır bir cümleye çevirir. */
 function dogrulamaMesaji(detay: unknown): string {
-  if (!Array.isArray(detay) || detay.length === 0) return "İstek geçerli değil.";
+  const h = mesajlar().hata;
+  const ALAN_ADLARI = h.alanlar;
+  if (!Array.isArray(detay) || detay.length === 0) return h.istekGecersiz;
   const d = detay[0] as { loc?: unknown[]; msg?: string; type?: string };
   const yol = (d.loc ?? []).filter((x) => x !== "body").map(String);
   const nokta = yol[0] === "origin" || yol[0] === "dest";
   if (nokta && (d.type === "greater_than_equal" || d.type === "less_than_equal")) {
-    return `${ALAN_ADLARI[yol[0]]} İstanbul sınırlarının dışında. Haritada İstanbul içinden bir yer seçin.`;
+    return h.sinirDisi(ALAN_ADLARI[yol[0]]);
   }
   const ad = yol.map((p) => ALAN_ADLARI[p] ?? p).join(" ");
-  return ad ? `${ad}: değer geçerli değil.` : "İstek geçerli değil.";
+  return ad ? h.degerGecersiz(ad) : h.istekGecersiz;
 }
 
 export async function planIste(govde: PlanIstegi, signal?: AbortSignal): Promise<PlanYaniti> {
@@ -129,9 +122,7 @@ export async function planIste(govde: PlanIstegi, signal?: AbortSignal): Promise
     });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
-    throw new PlanHatasi(
-      `Sunucuya (${API_BASE}) ulaşılamıyor. Backend çalışıyor mu? Kök klasörde "uvicorn main:app --reload" komutuyla başlatın; adres farklıysa frontend/.env.local içindeki NEXT_PUBLIC_API_URL değerini düzeltin.`,
-    );
+    throw new PlanHatasi(mesajlar().hata.sunucuYok(API_BASE));
   }
   if (yanit.ok) return (await yanit.json()) as PlanYaniti;
   let detay: unknown = null;
@@ -142,7 +133,7 @@ export async function planIste(govde: PlanIstegi, signal?: AbortSignal): Promise
   }
   if (yanit.status === 422) throw new PlanHatasi(dogrulamaMesaji(detay), 422);
   if (typeof detay === "string") throw new PlanHatasi(detay, yanit.status);
-  throw new PlanHatasi(`Rota hesaplanamadı (hata kodu ${yanit.status}). Biraz sonra tekrar deneyin.`, yanit.status);
+  throw new PlanHatasi(mesajlar().hata.hataKodu(yanit.status), yanit.status);
 }
 
 // ---------------------------------------------------------------- yaklaşan otobüsler (GET /api/yaklasan)
@@ -189,7 +180,7 @@ export async function yaklasanIste(
     yanit = await fetch(apiUrl(`/api/yaklasan?${q}`), { signal });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
-    throw new PlanHatasi("Canlı otobüs bilgisine ulaşılamıyor.");
+    throw new PlanHatasi(mesajlar().hata.canliYok);
   }
   if (!yanit.ok) {
     let detay = "";
@@ -198,7 +189,7 @@ export async function yaklasanIste(
     } catch {
       /* gövde yok */
     }
-    throw new PlanHatasi(typeof detay === "string" && detay ? detay : "Canlı otobüs bilgisi alınamadı.", yanit.status);
+    throw new PlanHatasi(typeof detay === "string" && detay ? detay : mesajlar().hata.canliAlinamadi, yanit.status);
   }
   return (await yanit.json()) as YaklasanYaniti;
 }
@@ -241,13 +232,13 @@ export interface YakinDurak {
   distance_m: number;
 }
 
-async function getir<T>(yol: string, hata: string, signal?: AbortSignal): Promise<T> {
+async function getir<T>(yol: string, hata: () => string, signal?: AbortSignal): Promise<T> {
   let yanit: Response;
   try {
     yanit = await fetch(apiUrl(yol), { signal });
   } catch (e) {
     if ((e as Error).name === "AbortError") throw e;
-    throw new PlanHatasi("Sunucuya ulaşılamıyor. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+    throw new PlanHatasi(mesajlar().hata.sunucuYokKisa);
   }
   if (yanit.ok) return (await yanit.json()) as T;
   let detay: unknown = null;
@@ -256,18 +247,28 @@ async function getir<T>(yol: string, hata: string, signal?: AbortSignal): Promis
   } catch {
     /* gövde yok */
   }
-  throw new PlanHatasi(typeof detay === "string" && detay ? detay : hata, yanit.status);
+  throw new PlanHatasi(typeof detay === "string" && detay ? detay : hata(), yanit.status);
 }
 
 export const durakKalkislariIste = (stopId: string, limit: number, signal?: AbortSignal) =>
-  getir<DurakYaniti>(`/api/stops/${encodeURIComponent(stopId)}/departures?limit=${limit}`, "Durak bilgisi alınamadı.", signal);
+  getir<DurakYaniti>(`/api/stops/${encodeURIComponent(stopId)}/departures?limit=${limit}`, () => mesajlar().hata.durakAlinamadi, signal);
 
 export const yakinDuraklarIste = (lat: number, lng: number, yaricap: number, signal?: AbortSignal) =>
-  getir<{ stops: YakinDurak[] }>(`/api/stops/nearby?lat=${lat}&lng=${lng}&radius_m=${yaricap}&limit=12`, "Yakındaki duraklar alınamadı.", signal);
+  getir<{ stops: YakinDurak[] }>(`/api/stops/nearby?lat=${lat}&lng=${lng}&radius_m=${yaricap}&limit=12`, () => mesajlar().hata.yakinAlinamadi, signal);
 
 /** Haritada "Yakınımdaki duraklar" katmanı: arama merkezi (konumunuz), yarıçap ve duraklar. */
 export interface YakinKatmanVeri {
   konum: { lat: number; lng: number; dogruluk: number | null };
   yaricap: number;
   duraklar: YakinDurak[];
+}
+
+/** "Rota yok" yanıtının nedenini geçerli dilde anlatır; bilinmeyen neden için sunucunun kendi mesajına döner. */
+export function nedenMetni(t: Mesajlar, neden: string | null | undefined, sunucuMesaji: string | null | undefined, maxYurume: number): string {
+  const n = t.planla.nedenler;
+  if (neden === "baglanti_yok") return n.baglanti_yok;
+  if (neden === "yetismiyor") return n.yetismiyor;
+  if (neden === "baslangicta_durak_yok") return n.baslangicta_durak_yok(maxYurume);
+  if (neden === "varista_durak_yok") return n.varista_durak_yok(maxYurume);
+  return sunucuMesaji ?? "";
 }

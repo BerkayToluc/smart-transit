@@ -5,6 +5,7 @@ import type { Olcu } from "@/components/rota/Cekmece";
 import { hatRengi, renkCoz } from "@/lib/modes";
 import { yurumeYolu, type YurumeSonucu } from "@/lib/yurume";
 import type { YakinKatmanVeri } from "@/lib/plan";
+import { useDil } from "@/lib/i18n";
 import { useTema } from "@/lib/tema";
 
 // Durak işaretçisinin rengi: en "ağır" ulaşım türüne göre
@@ -25,6 +26,7 @@ interface Props {
 export default function YakinKatman({ veri, secili, onSec, olcu, onYurume }: Props) {
   const harita = useGoogleMap();
   const { etkin: tema } = useTema();
+  const { t } = useDil();
   const onYurumeRef = useRef(onYurume);
   useEffect(() => {
     onYurumeRef.current = onYurume;
@@ -51,7 +53,7 @@ export default function YakinKatman({ veri, secili, onSec, olcu, onYurume }: Pro
     }
     // Konumunuz: Google Haritalar'daki gibi beyaz halkalı mavi nokta
     nesneler.push(new google.maps.Marker({
-      map: harita, position: merkez, clickable: false, zIndex: 40, title: "Konumunuz",
+      map: harita, position: merkez, clickable: false, zIndex: 40, title: t.yakin.konumunuz,
       icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: "#4285f4", fillOpacity: 1, strokeColor: "#ffffff", strokeWeight: 3 },
     }));
     veri.duraklar.forEach((d) => {
@@ -72,7 +74,7 @@ export default function YakinKatman({ veri, secili, onSec, olcu, onYurume }: Pro
     if (sinir) harita.fitBounds(sinir, { top: 72, right: 32, left: olcu.sol + 32, bottom: olcu.alt + 24 });
     return () => nesneler.forEach((n) => n.setMap(null));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [harita, veri, tema, olcu.sol, olcu.alt]);
+  }, [harita, veri, tema, olcu.sol, olcu.alt, t]);
 
   // Seçili durak: vurgulu halka ve konumdan durağa noktalı yürüyüş yolu (Google yürüyüş rotası; olmazsa düz noktalı çizgi)
   useEffect(() => {

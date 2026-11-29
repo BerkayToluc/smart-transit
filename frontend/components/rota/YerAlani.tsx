@@ -6,6 +6,7 @@ import type { Nokta } from "@/lib/plan";
 import { Konum } from "@/components/rota/Ikonlar";
 import YerKaydet from "@/components/rota/YerKaydet";
 import YerOnerileri from "@/components/rota/YerOnerileri";
+import { mesajlar, useDil } from "@/lib/i18n";
 import { useYerler, yerOlustur, type KayitliYer } from "@/lib/yerler";
 import { bos } from "@/lib/yerlerMantik";
 
@@ -59,6 +60,7 @@ interface Props {
 
 export default function YerAlani({ secili, nokta, id, etiket, yerTutucu, deger, googleHazir, onDeger, onSecim, konumumDestegi, onKonumum }: Props) {
   const ac = useRef<google.maps.places.Autocomplete | null>(null);
+  const { t } = useDil();
   const yerler = useYerler();
   const [oneriAcik, setOneriAcik] = useState(false);
   const oneriGoster = oneriAcik && deger.trim() === "" && !bos(yerler.depo);
@@ -72,7 +74,7 @@ export default function YerAlani({ secili, nokta, id, etiket, yerTutucu, deger, 
     if (kapatZamanlayici.current) clearTimeout(kapatZamanlayici.current);
   }, []);
   const kaydedilecek: KayitliYer | null =
-    yerler.kullanilabilir && nokta && deger.trim() ? yerOlustur(deger.trim() || nokta.name || "Seçilen nokta", nokta.lat, nokta.lng) : null;
+    yerler.kullanilabilir && nokta && deger.trim() ? yerOlustur(deger.trim() || nokta.name || t.planla.secilenNokta, nokta.lat, nokta.lng) : null;
 
   const bekleyen = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seciliRef = useRef(secili);
@@ -91,7 +93,7 @@ export default function YerAlani({ secili, nokta, id, etiket, yerTutucu, deger, 
     if (!metin || seciliRef.current) return;
     const k = koordinatCoz(metin);
     if (k) {
-      onSecim({ ...k, name: "Seçilen nokta" });
+      onSecim({ ...k, name: mesajlar().planla.secilenNokta });
       return;
     }
     if (!googleHazir) return;
@@ -201,8 +203,8 @@ export default function YerAlani({ secili, nokta, id, etiket, yerTutucu, deger, 
         <button
           type="button"
           onClick={onKonumum}
-          aria-label="Konumumu kullan"
-          title="Konumumu kullan"
+          aria-label={t.yer.konumumuKullan}
+          title={t.yer.konumumuKullan}
           className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-xl text-bogaz transition-colors hover:bg-yuzey-2"
         >
           <Konum />

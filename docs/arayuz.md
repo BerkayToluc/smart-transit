@@ -136,3 +136,13 @@ kalkışlar gösterilir. Uç nokta: `GET /api/yaklasan` (docs/schema.md).
   "Tarifeden 8 dk geç (kırmızı) / erken / uygun" ve gecikme varsa "Güncel varış 19:33". Canlı araç yoksa ya da İETT alınamıyorsa soluk "tarifeye göre" notu.
 - Başka seçenek canlı gecikmeye rağmen ≥ 5 dk erken varıyorsa kartta "2. seçenek yaklaşık 6 dk daha erken varır" uyarısı. Sıralama değişmez.
 - Sonuç başlığında "Canlı bilgi 19:14 itibarıyla · Yenile" (planı yeniden ister, canlı bilgi güncellenir).
+
+## Dil (Türkçe / English) ve erişilebilirlik (#21, #20)
+
+**Dil seçici:** başlıktaki TR | EN düğmesi (radyo grubu, ok tuşlarıyla gezilir; durak sayfasında da var). Seçim `localStorage`'da (`smarttransit-dil`) saklanır, depolama yoksa oturum boyunca bellekte kalır; `<html lang>` buna göre güncellenir. Varsayılan Türkçedir ve tarayıcı diline göre kendiliğinden değişmez (seçim kullanıcıya aittir). Adres yapısı değişmez: paylaşılan bağlantılar, PWA ve durak sayfası aynı adreste kalır.
+
+**Metinler:** `frontend/lib/i18n/tr.ts` ve `en.ts`. Yapı birebir aynıdır (`en: Mesajlar` türü ve `i18n.test.ts` zorunlu kılar). Değişkenli metinler işlevdir (çoğul ve sözcük sırası dile göre işlevin içinde çözülür). Bileşenlerde `const { t, dil, b } = useDil()`; React dışı kod (ağ hataları) `mesajlar()` kullanır. Yeni bir metin eklerken önce `tr.ts`'ye, sonra `en.ts`'ye yazın; ikisinden biri eksikse `tsc` ve test kırılır. Süre, mesafe ve ondalık biçimleri `lib/format.ts` (`sureMetni(sn, dil)`, `mesafeMetni(m, dil)`): "42 dk" / "42 min", "1,2 km" / "1.2 km".
+
+**Çevrilmeyenler (bilinçli):** durak, hat ve yer adları (veri); sunucunun serbest metinli hata mesajları (yalnızca "rota yok" nedenleri `neden` kodundan çevrilir, bilinmeyen kod için sunucu mesajı gösterilir); Google yer önerileri (Haritalar betiği sayfa yüklenirken Türkçe yüklenir); `manifest`, sayfa meta başlığı ve çevrimdışı sayfası; `/karsilastir` (geliştirici aracı).
+
+**Erişilebilirlik denetimi:** axe-core (WCAG 2.1 A/AA + best-practice) 8 ekran durumunda (boş, sonuç, ulaşım türleri açık, kayıtlı yerler listesi, yakın duraklar, hata, "rota yok", durak sayfası) × (TR açık tema 420 px, EN koyu tema 1280 px) taranır: 0 ihlal. Lighthouse erişilebilirlik 100 (ana sayfa ve durak sayfası, mobil ve masaüstü). 320 ve 390 px'te yatay taşma yok; Tab ile gezerken her durakta görünür odak halkası var. Denetimde bulunan tek ihlal düzeltildi: açık temada üçüncül yazı (`--murekkep-3`) `--sis` zemininde 4,44:1 idi, 4,7:1 yapıldı. Önceki işler: açık/koyu tema ve sistem tercihi, `prefers-reduced-motion`, alt çekmece, `aria-*` ve ok tuşuyla gezilen radyo grupları.

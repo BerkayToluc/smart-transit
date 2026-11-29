@@ -1,17 +1,19 @@
 "use client";
 import { useRef } from "react";
 import { Ay, Gunes, Otomatik } from "@/components/rota/Ikonlar";
+import { useDil } from "@/lib/i18n";
 import { useTema, type TemaSecimi } from "@/lib/tema";
 
-const SECENEKLER: { id: TemaSecimi; ad: string; Ikon: typeof Gunes }[] = [
-  { id: "acik", ad: "Açık tema", Ikon: Gunes },
-  { id: "sistem", ad: "Sistem teması", Ikon: Otomatik },
-  { id: "koyu", ad: "Koyu tema", Ikon: Ay },
+const SECENEKLER: { id: TemaSecimi; Ikon: typeof Gunes }[] = [
+  { id: "acik", Ikon: Gunes },
+  { id: "sistem", Ikon: Otomatik },
+  { id: "koyu", Ikon: Ay },
 ];
 
 /** Açık / sistem / koyu seçici. Radyo grubu: ok tuşlarıyla gezilir, seçili durum ekran okuyucuya bildirilir. */
 export default function TemaSecici() {
   const { secim, sec } = useTema();
+  const { t } = useDil();
   const kapsayici = useRef<HTMLDivElement>(null);
 
   const tusa = (e: React.KeyboardEvent, i: number) => {
@@ -27,11 +29,12 @@ export default function TemaSecici() {
     <div
       ref={kapsayici}
       role="radiogroup"
-      aria-label="Görünüm teması"
+      aria-label={t.tema.etiket}
       className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-yuzey-2 p-0.5"
     >
-      {SECENEKLER.map(({ id, ad, Ikon }, i) => {
+      {SECENEKLER.map(({ id, Ikon }, i) => {
         const secili = secim === id;
+        const ad = t.tema[id];
         return (
           <button
             key={id}
