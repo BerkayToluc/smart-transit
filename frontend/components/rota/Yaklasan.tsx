@@ -1,4 +1,6 @@
 "use client";
+import { ondalik } from "@/lib/i18n/dil";
+import { useDil } from "@/lib/i18n";
 import { hatRengi, yaziRengi } from "@/lib/modes";
 import type { HatCanli, YaklasanYaniti } from "@/lib/plan";
 import { Otobus } from "@/components/rota/Ikonlar";
@@ -41,6 +43,8 @@ interface Props {
 
 /** Bir otobüs bacağı için: o iki durak arasında giden hatlar ve canlı araçların biniş durağına kalan süresi. */
 export default function YaklasanPanel({ veri, yukleniyor, hata, secilenHatlar, hepsi, onHat, onHepsi }: Props) {
+  const { t, dil, b } = useDil();
+  const y = t.yaklasan;
   const gorunen: HatCanli[] = veri ? veri.hatlar.filter((h) => hepsi || secilenHatlar.includes(h.hat)) : [];
   const satirlar = gorunen
     .flatMap((h) => h.araclar.map((a) => ({ ...a, hat: h.hat })))
@@ -54,11 +58,13 @@ export default function YaklasanPanel({ veri, yukleniyor, hata, secilenHatlar, h
       {veri && (
         <>
           <p className="text-[13px] leading-relaxed text-murekkep-2">
-            <span className="font-semibold text-murekkep">{veri.binis.name}</span> durağından{" "}
-            <span className="font-semibold text-murekkep">{veri.inis.name}</span> durağına giden hatlar. Seçtiğiniz hatların tüm
-            araçları haritada görünür.
+            {y.giris1}
+            <span className="font-semibold text-murekkep">{veri.binis.name}</span>
+            {y.giris2}
+            <span className="font-semibold text-murekkep">{veri.inis.name}</span>
+            {y.giris3}
           </p>
-          <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label="Hatlar">
+          <div className="mt-2.5 flex flex-wrap gap-1.5" role="group" aria-label={y.hatlar}>
             <button
               type="button"
               aria-pressed={hepsi}
@@ -67,7 +73,7 @@ export default function YaklasanPanel({ veri, yukleniyor, hata, secilenHatlar, h
                 hepsi ? "border-iskele bg-iskele-zemin text-murekkep" : "border-transparent bg-yuzey text-murekkep-2 hover:text-murekkep"
               }`}
             >
-              Hepsi
+              {y.hepsi}
             </button>
             {veri.hat_adlari.map((h) => (
               <HatCipi key={h} hat={h} secili={!hepsi && secilenHatlar.includes(h)} onClick={() => onHat(h)} />
@@ -76,7 +82,7 @@ export default function YaklasanPanel({ veri, yukleniyor, hata, secilenHatlar, h
         </>
       )}
 
-      {!veri && yukleniyor && <p className="text-sm text-murekkep-2">Canlı araçlar aranıyor…</p>}
+      {!veri && yukleniyor && <p className="text-sm text-murekkep-2">{y.araniyor}</p>}
       {hata && (
         <p role="alert" className="text-sm text-hata">
           {hata}
@@ -84,22 +90,22 @@ export default function YaklasanPanel({ veri, yukleniyor, hata, secilenHatlar, h
       )}
 
       {veri && satirlar.length > 0 && (
-        <ul className="m-0 mt-3 list-none divide-y divide-cizgi p-0" aria-label="Yaklaşan otobüsler">
+        <ul className="m-0 mt-3 list-none divide-y divide-cizgi p-0" aria-label={y.liste}>
           {satirlar.map((a) => (
             <li key={`${a.hat}-${a.kapi_no}`} className="flex items-center gap-3 py-2.5">
               <HatRozetiKucuk hat={a.hat} />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] text-murekkep-2">
-                  Kapı <span className="tnum font-semibold text-murekkep">{a.kapi_no}</span>
+                  {y.kapi} <span className="tnum font-semibold text-murekkep">{a.kapi_no}</span>
                 </p>
                 <p className="truncate text-[12px] text-murekkep-3">
-                  {a.mesafe_km < 0.2 ? "Durakta" : `${a.mesafe_km.toFixed(1).replace(".", ",")} km uzakta`}
+                  {a.mesafe_km < 0.2 ? y.durakta : y.uzakta(ondalik(a.mesafe_km, 1, dil))}
                   {a.yon ? `, ${a.yon}` : ""}
                 </p>
               </div>
               <p className="font-display tnum shrink-0 text-right leading-none">
                 <span className="text-[1.6rem] font-bold">{a.dakika}</span>
-                <span className="ml-0.5 text-sm font-semibold text-murekkep-2">dk</span>
+                <span className="ml-0.5 text-sm font-semibold text-murekkep-2">{b.dk}</span>
               </p>
             </li>
           ))}
@@ -108,28 +114,28 @@ export default function YaklasanPanel({ veri, yukleniyor, hata, secilenHatlar, h
 
       {veri && servisYok && (
         <p role="status" className="mt-3 text-sm text-hata">
-          Canlı araç verisi (İETT) şu an alınamıyor; aşağıda yalnızca planlı seferler görünür. Biraz sonra tekrar denenir.
+          {y.servisYok}
         </p>
       )}
       {veri && gorunen.length > 0 && satirlar.length === 0 && !servisYok && (
-        <p className="mt-3 text-sm text-murekkep">Seçili hatlarda şu an durağınıza yaklaşan canlı araç yok.</p>
+        <p className="mt-3 text-sm text-murekkep">{y.aracYok}</p>
       )}
       {araciOlmayanlar.map((h) => (
         <p key={h.hat} className="mt-1.5 text-[13px] text-murekkep-2">
           <span className="tnum font-semibold text-murekkep">{h.hat}</span>
-          {h.planli.length > 0 ? `: planlı kalkış ${h.planli.join(", ")}` : ": bugün başka sefer görünmüyor"}
+          {h.planli.length > 0 ? y.planli(h.planli.join(", ")) : y.seferYok}
         </p>
       ))}
 
       {veri && gorunen[0]?.sure_dk != null && satirlar.length > 0 && (
         <p className="mt-2 flex items-center gap-1.5 text-[12px] text-murekkep-3">
           <Otobus className="text-sm" />
-          Biniş ile iniş arası tarifede yaklaşık {gorunen[0].sure_dk} dk.
+          {y.sure(gorunen[0].sure_dk)}
         </p>
       )}
       <p className="mt-2 flex items-center gap-1.5 text-[12px] text-murekkep-3">
         <span className="h-2 w-2 rounded-full bg-[var(--mod-bus)] motion-safe:animate-pulse" aria-hidden="true" />
-        Canlı veri, 10 saniyede bir yenilenir.
+        {y.yenilenir}
       </p>
     </div>
   );

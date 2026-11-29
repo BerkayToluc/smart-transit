@@ -1,14 +1,17 @@
 "use client";
 import type { CSSProperties } from "react";
 import { dakika, mesafeMetni, saatMetni, sureMetni } from "@/lib/format";
+import { useDil } from "@/lib/i18n";
+import type { Mesajlar } from "@/lib/i18n/tr";
 import { hatRengi, modAdi, yaziRengi } from "@/lib/modes";
 import type { Etap, Yolculuk } from "@/lib/plan";
 import { Otobus, ModIkonu, Saat, Yurume } from "@/components/rota/Ikonlar";
 import { planlandanUzun } from "@/lib/yurumeMantik";
 
 export function HatRozeti({ etap, buyuk }: { etap: Etap; buyuk?: boolean }) {
+  const { t } = useDil();
   const renk = hatRengi(etap.mode, etap.route_short_name);
-  const ad = etap.route_short_name || modAdi(etap.mode);
+  const ad = etap.route_short_name || modAdi(t, etap.mode);
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-md font-bold leading-none ${buyuk ? "px-2.5 py-1.5 text-sm" : "px-2 py-1 text-xs"}`}
@@ -50,6 +53,7 @@ function Satir({ saat, renk, parca, noktali, children }: {
 }
 
 function Bekleme({ dk }: { dk: number }) {
+  const { t } = useDil();
   return (
     <div className="grid grid-cols-[3rem_1.75rem_1fr] gap-x-2">
       <span />
@@ -58,20 +62,20 @@ function Bekleme({ dk }: { dk: number }) {
       </span>
       <p className="flex items-center gap-1.5 py-1 text-[13px] text-murekkep-2">
         <Saat className="text-sm" />
-        {dk} dk bekleme
+        {t.adim.bekleme(dk)}
       </p>
     </div>
   );
 }
 
 /** Yürüme etabını doğal bir cümleyle anlatır: koordinat uçları durak değildir (stop_id yok). */
-function yurumeYonu(e: Etap): string {
+function yurumeYonu(e: Etap, t: Mesajlar): string {
   const baslangic = !e.from.stop_id;
   const varis = !e.to.stop_id;
-  if (baslangic && varis) return "Başlangıçtan varış noktasına";
-  if (baslangic) return `${e.to.name} durağına`;
-  if (varis) return `${e.from.name} durağından varış noktasına`;
-  return `${e.from.name} ile ${e.to.name} arası`;
+  if (baslangic && varis) return t.adim.yuruBasVaris;
+  if (baslangic) return t.adim.yuruDuraga(e.to.name);
+  if (varis) return t.adim.yuruDuraktan(e.from.name);
+  return t.adim.yuruArasi(e.from.name, e.to.name);
 }
 
 /** Otobüs bacağı için "Otobüsleri gör": açık olan bacağın anahtarı, açma/kapama ve açılınca gösterilecek panel. */
@@ -82,8 +86,9 @@ export interface CanliKancasi {
 
 export default function AdimAdim({ yolculuk, canli, gercekYurume }: { yolculuk: Yolculuk; canli?: CanliKancasi; gercekYurume?: Record<number, { metre: number; saniye: number }> }) {
   const { legs } = yolculuk;
+  const { t, dil } = useDil();
   return (
-    <ol className="m-0 list-none p-0" aria-label="Adım adım yolculuk">
+    <ol className="m-0 list-none p-0" aria-label={t.adim.etiket}>
       {legs.map((e, i) => {
         const sonraki = legs[i + 1];
         const bekle = sonraki ? dakika(sonraki.from.time) - dakika(e.to.time) : 0;
@@ -93,14 +98,14 @@ export default function AdimAdim({ yolculuk, canli, gercekYurume }: { yolculuk: 
               <Satir renk="var(--mod-walk)" parca="tek" noktali saat={saatMetni(e.from.time)}>
                 <p className="flex items-center gap-2 text-[15px] text-murekkep">
                   <Yurume className="text-lg text-murekkep-2" />
-                  <span className="font-semibold">{sureMetni(e.duration)} yürü</span>
-                  {e.distance_m != null && <span className="text-murekkep-2">{mesafeMetni(e.distance_m)}</span>}
+                  <span className="font-semibold">{t.adim.yuru(sureMetni(e.duration, dil))}</span>
+                  {e.distance_m != null && <span className="text-murekkep-2">{mesafeMetni(e.distance_m, dil)}</span>}
                 </p>
-                <p className="mt-0.5 truncate text-[13px] text-murekkep-2">{yurumeYonu(e)}</p>
+                <p className="mt-0.5 truncate text-[13px] text-murekkep-2">{yurumeYonu(e, t)}</p>
                 {gercekYurume?.[i] && (
                   <p className={`mt-0.5 text-[12px] ${planlandanUzun(e.duration, gercekYurume[i].saniye) ? "text-hata" : "text-murekkep-3"}`}>
-                    Sokaklardan yaklaşık {mesafeMetni(gercekYurume[i].metre)}, {sureMetni(gercekYurume[i].saniye)}
-                    {planlandanUzun(e.duration, gercekYurume[i].saniye) ? " (planlanandan uzun, erken çıkın)" : ""}
+                    {t.adim.sokak(mesafeMetni(gercekYurume[i].metre, dil), sureMetni(gercekYurume[i].saniye, dil))}
+                    {planlandanUzun(e.duration, gercekYurume[i].saniye) ? t.adim.uzun : ""}
                   </p>
                 )}
               </Satir>
@@ -110,7 +115,7 @@ export default function AdimAdim({ yolculuk, canli, gercekYurume }: { yolculuk: 
                   <p className="text-[15px] font-semibold leading-snug text-murekkep">{e.from.name}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2">
                     <HatRozeti etap={e} buyuk />
-                    {e.headsign && <span className="text-[13px] text-murekkep-2">{e.headsign} yönü</span>}
+                    {e.headsign && <span className="text-[13px] text-murekkep-2">{t.adim.yonu(e.headsign)}</span>}
                   </div>
                   {canli && e.mode === "bus" && e.from.stop_id && e.to.stop_id && (
                     <button
@@ -124,13 +129,13 @@ export default function AdimAdim({ yolculuk, canli, gercekYurume }: { yolculuk: 
                       }`}
                     >
                       <Otobus className="text-base" />
-                      {canli.acikAnahtar === String(i) ? "Otobüsleri gizle" : "Otobüsleri gör"}
+                      {canli.acikAnahtar === String(i) ? t.adim.otobusleriGizle : t.adim.otobusleriGor}
                     </button>
                   )}
                 </Satir>
                 <Satir renk={hatRengi(e.mode, e.route_short_name)} parca="orta">
                   <p className="py-1 text-[13px] text-murekkep-2">
-                    {e.num_stops} durak, {sureMetni(e.duration)}
+                    {t.adim.durakSure(e.num_stops, sureMetni(e.duration, dil))}
                   </p>
                 </Satir>
                 <Satir renk={hatRengi(e.mode, e.route_short_name)} parca="alt" saat={saatMetni(e.to.time)}>

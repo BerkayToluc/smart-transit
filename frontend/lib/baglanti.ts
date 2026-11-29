@@ -1,6 +1,7 @@
 // Plan formunun URL'ye yazılması / URL'den okunması (paylaşılabilir rota bağlantısı). Saf mantık: React ve tarayıcıdan bağımsız.
 // Biçim: ?from=41.03700,28.98500&fn=Taksim&to=...&tn=...&t=k&d=2026-11-24T10:00&tercih=az_aktarma&modlar=metro,bus&yurume=1200
 // Geçersiz ya da eksik parametreler sessizce yok sayılır. "Konumum" başlangıcı konum gizliliği için bağlantıya yazılmaz.
+import { konumumMu } from "./i18n/dil.ts";
 
 export interface UrlYer {
   lat: number;
@@ -23,14 +24,14 @@ export const VARSAYILAN_YURUME = 800;
 const ENLEM: [number, number] = [40.7, 41.7];
 const BOYLAM: [number, number] = [27.8, 30.0];
 const ZAMAN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
-const KONUMUM = "Konumum";
+// Konumum / My location adlı başlangıç (konum gizliliği) bağlantıya yazılmaz.
 
 const nokta = (y: UrlYer) => `${y.lat.toFixed(5)},${y.lng.toFixed(5)}`;
 
 /** Durumu sorgu dizgisine çevirir ("?..."); varsayılanlar yazılmaz, hiçbir şey yoksa boş metin. */
 export function baglantiOlustur(d: UrlDurum): string {
   const q = new URLSearchParams();
-  if (d.bas && d.bas.ad.trim() !== KONUMUM) {
+  if (d.bas && !konumumMu(d.bas.ad)) {
     q.set("from", nokta(d.bas));
     if (d.bas.ad.trim()) q.set("fn", d.bas.ad.trim().slice(0, 80));
   }

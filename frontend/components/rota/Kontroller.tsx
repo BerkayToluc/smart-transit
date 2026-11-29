@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { istanbulSimdi } from "@/lib/format";
-import { MODLAR } from "@/lib/modes";
+import { useDil } from "@/lib/i18n";
+import { MODLAR, modKisa } from "@/lib/modes";
 import type { Mod, Tercih } from "@/lib/plan";
 import { Asagi, ModIkonu, Saat } from "@/components/rota/Ikonlar";
 
@@ -9,14 +10,15 @@ export type ZamanDurumu = { tip: "simdi" | "kalkis" | "varis"; deger: string };
 
 /** Şimdi, belirli bir kalkış anı ya da belirli bir varış anı. datetime-local değeri (YYYY-MM-DDTHH:mm) İstanbul saati sayılır. */
 export function ZamanSecici({ zaman, onDegis }: { zaman: ZamanDurumu; onDegis: (z: ZamanDurumu) => void }) {
+  const { t } = useDil();
   const SECENEKLER = [
-    ["simdi", "Şimdi"],
-    ["kalkis", "Kalkış"],
-    ["varis", "Varış"],
+    ["simdi", t.kontrol.zaman.simdi],
+    ["kalkis", t.kontrol.zaman.kalkis],
+    ["varis", t.kontrol.zaman.varis],
   ] as const;
   return (
     <div className="space-y-2">
-      <div role="radiogroup" aria-label="Zaman" className="flex rounded-full bg-yuzey-2 p-1">
+      <div role="radiogroup" aria-label={t.kontrol.zaman.etiket} className="flex rounded-full bg-yuzey-2 p-1">
         {SECENEKLER.map(([id, ad]) => (
           <button
             key={id}
@@ -36,14 +38,14 @@ export function ZamanSecici({ zaman, onDegis }: { zaman: ZamanDurumu; onDegis: (
           <Saat className="shrink-0 text-xl text-murekkep-2" />
           <span className="min-w-0 flex-1">
             <span className="block text-[13px] text-murekkep-2">
-              {zaman.tip === "kalkis" ? "Şu saatte yola çıkmak istiyorum" : "En geç şu saatte varmak istiyorum"}
+              {zaman.tip === "kalkis" ? t.kontrol.zaman.kalkisIstek : t.kontrol.zaman.varisIstek}
             </span>
             <input
               type="datetime-local"
               step={60}
               value={zaman.deger}
               onChange={(e) => onDegis({ tip: zaman.tip, deger: e.target.value })}
-              aria-label={zaman.tip === "kalkis" ? "Kalkış tarihi ve saati" : "Varış tarihi ve saati"}
+              aria-label={zaman.tip === "kalkis" ? t.kontrol.zaman.kalkisAria : t.kontrol.zaman.varisAria}
               className="tnum mt-0.5 w-full min-w-0 rounded-md bg-transparent text-[15px] font-semibold text-murekkep"
             />
           </span>
@@ -53,26 +55,23 @@ export function ZamanSecici({ zaman, onDegis }: { zaman: ZamanDurumu; onDegis: (
   );
 }
 
-const TERCIHLER: { id: Tercih; ad: string }[] = [
-  { id: "fastest", ad: "En hızlı" },
-  { id: "fewest_transfers", ad: "Az aktarma" },
-  { id: "least_walking", ad: "Az yürüme" },
-];
+const TERCIHLER: Tercih[] = ["fastest", "fewest_transfers", "least_walking"];
 
 export function TercihSecici({ tercih, onDegis }: { tercih: Tercih; onDegis: (t: Tercih) => void }) {
+  const { t } = useDil();
   return (
-    <div role="radiogroup" aria-label="Sıralama" className="flex rounded-full bg-yuzey-2 p-1">
-      {TERCIHLER.map((t) => (
+    <div role="radiogroup" aria-label={t.kontrol.tercih.etiket} className="flex rounded-full bg-yuzey-2 p-1">
+      {TERCIHLER.map((id) => (
         <button
-          key={t.id}
+          key={id}
           role="radio"
-          aria-checked={tercih === t.id}
-          onClick={() => onDegis(t.id)}
+          aria-checked={tercih === id}
+          onClick={() => onDegis(id)}
           className={`flex-1 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${
-            tercih === t.id ? "bg-murekkep text-yuzey" : "text-murekkep-2 hover:text-murekkep"
+            tercih === id ? "bg-murekkep text-yuzey" : "text-murekkep-2 hover:text-murekkep"
           }`}
         >
-          {t.ad}
+          {t.kontrol.tercih[id]}
         </button>
       ))}
     </div>
@@ -81,6 +80,7 @@ export function TercihSecici({ tercih, onDegis }: { tercih: Tercih; onDegis: (t:
 
 /** Ulaşım türü filtresi: açılır bölüm. Kapatılan türler rotada kullanılmaz. */
 export function ModSecici({ secili, onDegis }: { secili: Set<Mod>; onDegis: (s: Set<Mod>) => void }) {
+  const { t } = useDil();
   const [acik, setAcik] = useState(false);
   const kapali = MODLAR.length - secili.size;
   const degistir = (m: Mod) => {
@@ -99,16 +99,16 @@ export function ModSecici({ secili, onDegis }: { secili: Set<Mod>; onDegis: (s: 
         onClick={() => setAcik((a) => !a)}
         className="flex w-full items-center justify-between rounded-xl bg-yuzey-2 px-3.5 py-2.5 text-left"
       >
-        <span className="text-sm font-semibold text-murekkep">Ulaşım türleri</span>
+        <span className="text-sm font-semibold text-murekkep">{t.kontrol.moduSecici.baslik}</span>
         <span className="flex items-center gap-1.5 text-[13px] text-murekkep-2">
-          {kapali === 0 ? "Tümü açık" : `${kapali} tür kapalı`}
+          {kapali === 0 ? t.kontrol.moduSecici.tumuAcik : t.kontrol.moduSecici.kapali(kapali)}
           <Asagi className={`text-lg transition-transform ${acik ? "rotate-180" : ""}`} />
         </span>
       </button>
       {acik && (
         <fieldset className="m-0 mt-2.5 border-0 p-0">
           <legend className="mb-2 text-[13px] leading-relaxed text-murekkep-2">
-            Rotada kullanmak istemediğiniz ulaşım türlerinin işaretini kaldırın; o türler hiç önerilmez.
+            {t.kontrol.moduSecici.aciklama}
           </legend>
           <div className="flex flex-wrap gap-1.5">
             {MODLAR.map((m) => {
@@ -128,7 +128,7 @@ export function ModSecici({ secili, onDegis }: { secili: Set<Mod>; onDegis: (s: 
                   <span className="text-base" style={{ color: acikTur ? `var(--mod-${m.id})` : undefined }}>
                     <ModIkonu mod={m.id} />
                   </span>
-                  {m.kisa}
+                  {modKisa(t, m.id)}
                 </button>
               );
             })}
@@ -139,7 +139,7 @@ export function ModSecici({ secili, onDegis }: { secili: Set<Mod>; onDegis: (s: 
               onClick={() => onDegis(new Set(MODLAR.map((m) => m.id)))}
               className="mt-2.5 text-[13px] font-semibold text-bogaz"
             >
-              Tümünü aç
+              {t.kontrol.moduSecici.tumunuAc}
             </button>
           )}
         </fieldset>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { Ev, Is, Kapat, Saat, Yildiz } from "@/components/rota/Ikonlar";
+import { useDil } from "@/lib/i18n";
 import type { Depo, KayitliYer } from "@/lib/yerler";
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 /** Yer alanı boşken açılan liste: Eve, İşe, favoriler, son aramalar. Her satır tek dokunuşla alanı doldurur. */
 export default function YerOnerileri({ depo, onSec, onEvSil, onIsSil, onFavoriSil, onSonlariSil, onHepsiniSil }: Props) {
   const kap = useRef<HTMLDivElement>(null);
+  const { t } = useDil();
   useEffect(() => {
     kap.current?.scrollIntoView({ block: "nearest" }); // telefonda liste çekmecenin altında kalmasın
   }, []);
@@ -55,25 +57,25 @@ export default function YerOnerileri({ depo, onSec, onEvSil, onIsSil, onFavoriSi
     <div
       ref={kap}
       role="region"
-      aria-label="Kayıtlı yerler"
+      aria-label={t.yer.bolge}
       className="absolute inset-x-0 top-full z-30 mt-1 max-h-[22rem] overflow-y-auto rounded-2xl border border-cizgi bg-yuzey p-1.5 shadow-[var(--gol)] kaydir"
     >
       <ul className="m-0 list-none p-0">
-        {depo.ev && satir("ev", <Ev />, "Eve", depo.ev.ad, depo.ev, { etiket: "Ev kaydını sil", yap: onEvSil })}
-        {depo.is && satir("is", <Is />, "İşe", depo.is.ad, depo.is, { etiket: "İş kaydını sil", yap: onIsSil })}
-        {depo.favoriler.length > 0 && baslik("Favoriler")}
-        {depo.favoriler.map((y) => satir(`f-${y.id}`, <Yildiz dolu />, y.ad, "", y, { etiket: `${y.ad} favorisini sil`, yap: () => onFavoriSil(y) }))}
+        {depo.ev && satir("ev", <Ev />, t.yer.eve, depo.ev.ad, depo.ev, { etiket: t.yer.evSil, yap: onEvSil })}
+        {depo.is && satir("is", <Is />, t.yer.ise, depo.is.ad, depo.is, { etiket: t.yer.isSil, yap: onIsSil })}
+        {depo.favoriler.length > 0 && baslik(t.yer.favoriler)}
+        {depo.favoriler.map((y) => satir(`f-${y.id}`, <Yildiz dolu />, y.ad, "", y, { etiket: t.yer.favoriSil(y.ad), yap: () => onFavoriSil(y) }))}
         {depo.son.length > 0 && (
           <>
             <li className="flex items-center justify-between px-2.5 pb-1 pt-2 text-[12px] font-semibold text-murekkep-3">
-              <span>Son aramalar</span>
+              <span>{t.yer.son}</span>
               <button
                 type="button"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={onSonlariSil}
                 className="rounded-md px-1.5 py-0.5 font-semibold text-bogaz hover:underline"
               >
-                Temizle
+                {t.yer.temizle}
               </button>
             </li>
             {depo.son.map((y) => satir(`s-${y.id}`, <Saat />, y.ad, "", y))}
@@ -81,14 +83,14 @@ export default function YerOnerileri({ depo, onSec, onEvSil, onIsSil, onFavoriSi
         )}
       </ul>
       <div className="mt-1 flex items-center justify-between gap-2 border-t border-cizgi px-2.5 pt-2 text-[12px] text-murekkep-3">
-        <span>Yalnızca bu cihazda saklanır.</span>
+        <span>{t.yer.yerel}</span>
         <button
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={onHepsiniSil}
           className="rounded-md px-1.5 py-0.5 font-semibold text-hata hover:underline"
         >
-          Kayıtlı yerleri sil
+          {t.yer.hepsiniSil}
         </button>
       </div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Ev, Is, Yerimi, Yildiz } from "@/components/rota/Ikonlar";
+import { useDil } from "@/lib/i18n";
 import { favoriMi, type Depo, type KayitliYer } from "@/lib/yerler";
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 
 /** Seçili yeri Eve / İşe / favori olarak kaydetme menüsü (klavye: Enter/Space açar, Esc kapatır, ok tuşları gezer). */
 export default function YerKaydet({ yer, depo, onEv, onIs, onFavori, onFavoriKaldir }: Props) {
+  const { t } = useDil();
   const [acik, setAcik] = useState(false);
   const kap = useRef<HTMLDivElement>(null);
   const favori = favoriMi(depo, yer);
@@ -55,7 +57,7 @@ export default function YerKaydet({ yer, depo, onEv, onIs, onFavori, onFavoriKal
     >
       <span className="text-[17px] text-bogaz">{ikon}</span>
       <span className="flex-1">{metin}</span>
-      {aktif && <span className="text-[12px] font-semibold text-bogaz">kayıtlı</span>}
+      {aktif && <span className="text-[12px] font-semibold text-bogaz">{t.yer.kayitli}</span>}
     </button>
   );
 
@@ -65,18 +67,18 @@ export default function YerKaydet({ yer, depo, onEv, onIs, onFavori, onFavoriKal
         type="button"
         aria-haspopup="menu"
         aria-expanded={acik}
-        aria-label="Bu yeri kaydet"
-        title="Bu yeri kaydet"
+        aria-label={t.yer.kaydet}
+        title={t.yer.kaydet}
         onClick={() => setAcik((a) => !a)}
         className={`grid h-10 w-10 place-items-center rounded-full text-xl transition-colors hover:bg-yuzey-2 ${favori || depo.ev?.id === yer.id || depo.is?.id === yer.id ? "text-iskele" : "text-murekkep-2"}`}
       >
         <Yerimi />
       </button>
       {acik && (
-        <div role="menu" aria-label="Yeri kaydet" className="absolute right-0 top-full z-40 mt-1 w-56 rounded-2xl border border-cizgi bg-yuzey p-1.5 shadow-[var(--gol)]">
-          {oge(<Ev />, "Eve olarak kaydet", onEv, depo.ev?.id === yer.id)}
-          {oge(<Is />, "İşe olarak kaydet", onIs, depo.is?.id === yer.id)}
-          {favori ? oge(<Yildiz />, "Favorilerden çıkar", onFavoriKaldir) : oge(<Yildiz />, "Favorilere ekle", onFavori)}
+        <div role="menu" aria-label={t.yer.menu} className="absolute right-0 top-full z-40 mt-1 w-56 rounded-2xl border border-cizgi bg-yuzey p-1.5 shadow-[var(--gol)]">
+          {oge(<Ev />, t.yer.eveKaydet, onEv, depo.ev?.id === yer.id)}
+          {oge(<Is />, t.yer.iseKaydet, onIs, depo.is?.id === yer.id)}
+          {favori ? oge(<Yildiz />, t.yer.favoriCikar, onFavoriKaldir) : oge(<Yildiz />, t.yer.favoriEkle, onFavori)}
         </div>
       )}
     </div>

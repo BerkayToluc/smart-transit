@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Konum, ModIkonu } from "@/components/rota/Ikonlar";
 import { baglantiOlustur } from "@/lib/baglanti";
 import { mesafeMetni, sureMetni } from "@/lib/format";
+import { useDil } from "@/lib/i18n";
 import { modAdi } from "@/lib/modes";
 import { PlanHatasi, yakinDuraklarIste, type YakinDurak, type YakinKatmanVeri } from "@/lib/plan";
 
@@ -25,6 +26,7 @@ interface Props {
 /** "Yakınımdaki duraklar": konum yalnızca düğmeye basınca istenir. Duraklar haritada adlı noktalar olarak, konumunuz ve arama yarıçapıyla görünür;
  * bir durağı seçince haritada konumunuzdan o durağa noktalı yürüyüş yolu çizilir. */
 export default function YakinDuraklar({ onVeri, secili, onSec, yurume = {} }: Props) {
+  const { t, dil } = useDil();
   const [durum, setDurum] = useState<"bos" | "araniyor" | "tamam" | "hata">("bos");
   const [duraklar, setDuraklar] = useState<YakinDurak[]>([]);
   const [konum, setKonum] = useState<YakinKatmanVeri["konum"] | null>(null);
@@ -40,14 +42,14 @@ export default function YakinDuraklar({ onVeri, secili, onSec, yurume = {} }: Pr
       onVeri({ konum: k, yaricap: r, duraklar: y.stops });
       setDurum("tamam");
     } catch (e) {
-      setHata(e instanceof PlanHatasi ? (e.durum === 422 ? "Konumunuz İstanbul sınırlarının dışında görünüyor." : e.message) : "Yakındaki duraklar alınamadı.");
+      setHata(e instanceof PlanHatasi ? (e.durum === 422 ? t.yakin.istanbulDisi : e.message) : t.hata.yakinAlinamadi);
       setDurum("hata");
     }
   };
 
   const ara = () => {
     if (!navigator.geolocation) {
-      setHata("Bu tarayıcı konum bilgisini vermiyor.");
+      setHata(t.planla.konumYok);
       setDurum("hata");
       return;
     }
@@ -59,7 +61,7 @@ export default function YakinDuraklar({ onVeri, secili, onSec, yurume = {} }: Pr
         void getir(k, yaricap);
       },
       () => {
-        setHata("Konumunuza erişilemedi. Tarayıcı ayarlarından konum iznini açın.");
+        setHata(t.planla.konumHata);
         setDurum("hata");
       },
       { enableHighAccuracy: true, timeout: 8000 },
@@ -74,7 +76,7 @@ export default function YakinDuraklar({ onVeri, secili, onSec, yurume = {} }: Pr
   };
 
   return (
-    <section aria-label="Yakınımdaki duraklar" className="mx-5 mt-5">
+    <section aria-label={t.yakin.baslik} className="mx-5 mt-5">
       {(durum === "bos" || durum === "hata" || (durum === "araniyor" && !konum)) && (
         <button
           type="button"
@@ -82,7 +84,7 @@ export default function YakinDuraklar({ onVeri, secili, onSec, yurume = {} }: Pr
           disabled={durum === "araniyor"}
           className="inline-flex items-center gap-2 rounded-full border border-cizgi bg-yuzey px-4 py-2.5 text-[14px] font-semibold text-murekkep transition-colors hover:bg-yuzey-2 disabled:opacity-60"
         >
-          <Konum className="text-lg text-bogaz" /> {durum === "araniyor" ? "Konum alınıyor…" : "Yakınımdaki duraklar"}
+          <Konum className="text-lg text-bogaz" /> {durum === "araniyor" ? t.yakin.konumAliniyor : t.yakin.baslik}
         </button>
       )}
       {durum === "hata" && <p role="alert" className="mt-2 text-[13px] text-hata">{hata}</p>}
@@ -90,12 +92,12 @@ export default function YakinDuraklar({ onVeri, secili, onSec, yurume = {} }: Pr
       {konum && (durum === "tamam" || durum === "araniyor") && (
         <>
           <div className="flex items-center justify-between gap-2 pb-2">
-            <h2 className="text-sm font-semibold text-murekkep-2">Yakınımdaki duraklar</h2>
+            <h2 className="text-sm font-semibold text-murekkep-2">{t.yakin.baslik}</h2>
             <button type="button" onClick={kapat} className="rounded-md px-1.5 py-0.5 text-[12px] font-semibold text-bogaz hover:underline">
-              Haritadan kaldır
+              {t.yakin.haritadanKaldir}
             </button>
           </div>
-          <div role="radiogroup" aria-label="Arama yarıçapı" className="mb-2 flex items-center gap-1.5">
+          <div role="radiogroup" aria-label={t.yakin.yaricapEtiket} className="mb-2 flex items-center gap-1.5">
             {YARICAPLAR.map((r) => (
               <button
                 key={r}
@@ -112,11 +114,11 @@ export default function YakinDuraklar({ onVeri, secili, onSec, yurume = {} }: Pr
               </button>
             ))}
             <span role="status" aria-live="polite" className="ml-1 text-[12px] text-murekkep-3">
-              {durum === "araniyor" ? "Aranıyor…" : `${yaricapMetni(yaricap)} çevresinde ${duraklar.length} durak`}
+              {durum === "araniyor" ? t.yakin.araniyor : t.yakin.cevrede(yaricapMetni(yaricap), duraklar.length)}
             </span>
           </div>
           {durum === "tamam" && duraklar.length === 0 ? (
-            <p className="text-[13px] text-murekkep-2">{yaricapMetni(yaricap)} çevresinde durak bulunamadı. Yarıçapı büyütmeyi deneyin.</p>
+            <p className="text-[13px] text-murekkep-2">{t.yakin.bulunamadi(yaricapMetni(yaricap))}</p>
           ) : (
             <ul className="m-0 list-none divide-y divide-cizgi rounded-2xl bg-yuzey p-0 shadow-[var(--gol)]">
               {duraklar.map((d) => {
@@ -135,32 +137,32 @@ export default function YakinDuraklar({ onVeri, secili, onSec, yurume = {} }: Pr
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[14px] font-semibold text-murekkep">{d.name}</span>
                         <span className="block truncate text-[12px] text-murekkep-3">
-                          {d.modes.map(modAdi).join(", ")}: {d.routes.slice(0, 5).join(", ")}
+                          {d.modes.map((m) => modAdi(t, m)).join(", ")}: {d.routes.slice(0, 5).join(", ")}
                         </span>
                       </span>
                       <span className="shrink-0 text-right leading-tight">
-                        <span className="tnum block text-[13px] font-semibold text-murekkep">{mesafeMetni(d.distance_m)}</span>
-                        <span className="tnum block text-[11px] text-murekkep-3">~{yurumeDk(d.distance_m)} dk yürüyüş</span>
+                        <span className="tnum block text-[13px] font-semibold text-murekkep">{mesafeMetni(d.distance_m, dil)}</span>
+                        <span className="tnum block text-[11px] text-murekkep-3">{t.yakin.yuruyus(yurumeDk(d.distance_m))}</span>
                       </span>
                     </button>
                     {acik && (
                       <div className="flex flex-wrap gap-2 bg-yuzey-2 px-3.5 pb-3">
                         {yurume[d.stop_id] && (
                           <p className="w-full text-[12px] text-murekkep-2">
-                            Sokaklardan yaklaşık {mesafeMetni(yurume[d.stop_id].metre)}, {sureMetni(yurume[d.stop_id].saniye)} yürüyüş
+                            {t.yakin.sokak(mesafeMetni(yurume[d.stop_id].metre, dil), sureMetni(yurume[d.stop_id].saniye, dil))}
                           </p>
                         )}
                         <Link
                           href={`/durak/${encodeURIComponent(d.stop_id)}`}
                           className="rounded-full bg-iskele px-3.5 py-1.5 text-[13px] font-semibold text-[#2a1a00]"
                         >
-                          Kalkışlar ve canlı otobüsler
+                          {t.yakin.kalkislar}
                         </Link>
                         <Link
                           href={`/${baglantiOlustur({ bas: null, bit: { lat: d.lat, lng: d.lng, ad: d.name }, zaman: { tip: "simdi", deger: "" }, tercih: "fastest", modlar: null, maxYurume: 800 })}`}
                           className="rounded-full border border-cizgi bg-yuzey px-3.5 py-1.5 text-[13px] font-semibold text-murekkep"
                         >
-                          Buraya git
+                          {t.durak.buraya}
                         </Link>
                       </div>
                     )}
@@ -170,7 +172,7 @@ export default function YakinDuraklar({ onVeri, secili, onSec, yurume = {} }: Pr
             </ul>
           )}
           <p className="mt-2 text-[12px] leading-relaxed text-murekkep-3">
-            Haritada mavi nokta konumunuz, kesikli daire arama yarıçapıdır. Bir durağa dokununca konumunuzdan o durağa yürüyüş yolu çizilir.
+            {t.yakin.dipnot}
           </p>
         </>
       )}
