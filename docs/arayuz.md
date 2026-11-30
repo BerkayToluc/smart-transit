@@ -41,6 +41,8 @@ yükleyici), `components/rota/*` (RotaPlanla, YerAlani, Kontroller, SecenekListe
 ## Harita çizimi
 - Çizgiler ve işaretçiler `components/rota/RotaHaritasi.tsx` içinde **doğrudan Google Maps API'siyle** oluşturulur ve her
   değişiklikte (seçim, giriş, tema) temizlenir; yalnızca seçili seçeneğin rotası görünür.
+- **Raylı bacaklar (#15):** `data/rayli_cizgiler.geojson` varsa metro/tramvay/füniküler/Marmaray bacakları da `geometry: "resmi"` ile OSM çizgisinden kesilir (Google yola oturtması atlanır); resmî raylı çizgi varken panel altında OSM atfı görünür. Ayrıntı: `docs/veri-kaynaklari.md`.
+- **Raylı bacaklar (#15):** `data/rayli_cizgiler.geojson` varsa metro/tramvay/füniküler/Marmaray bacakları da `geometry: "resmi"` ile OSM çizgisinden kesilir (Google yola oturtması atlanır); resmî raylı çizgi varken panel altında OSM atfı görünür. Ayrıntı: `docs/veri-kaynaklari.md`.
 - **Otobüs/metrobüs bacakları için önce resmî güzergâh çizgisi:** backend `geometry: "resmi"` döndürürse (İETT GeoJSON'u,
   `python scripts/build_gtfs.py guzergah`) çizgi olduğu gibi çizilir. Yoksa:
 - **Otobüs ve metrobüs bacakları yollara oturtulur (yedek):** durak sırası boyunca Google Directions (araç yolu). Uzun bacak (özellikle

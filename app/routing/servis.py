@@ -14,7 +14,8 @@ from app.routing.graph import Graf
 
 ONBELLEK_YOLU = os.getenv("ROTA_GRAF_ONBELLEK", os.path.join("gtfs_data", "graf.pkl"))
 GUZERGAH_YOLU = os.getenv("ROTA_GUZERGAH_ONBELLEK", os.path.join("gtfs_data", "guzergah.pkl"))
-_durum = {"graf": None, "hata": None, "yukleniyor": False, "guzergah": None, "surum": 0}
+RAYLI_YOLU = os.getenv("ROTA_RAYLI_CIZGILER", os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "rayli_cizgiler.geojson"))
+_durum = {"graf": None, "hata": None, "yukleniyor": False, "guzergah": None, "rayli": None, "surum": 0}
 _kilit = threading.Lock()
 
 
@@ -44,12 +45,37 @@ def guzergah_ayarla(guz) -> None:
         _durum["surum"] += 1
 
 
+def rayli_al():
+    """Raylı hat çizgileri (metro, tramvay, Marmaray ...; `scripts/rayli_cizgi.py`); yoksa None: durak sırasından çizilir."""
+    return _durum["rayli"]
+
+
+def rayli_ayarla(guz) -> None:
+    with _kilit:
+        _durum["rayli"] = guz
+        _durum["surum"] += 1
+
+
+def _rayli_oku():
+    """data/rayli_cizgiler.geojson küçüktür (birkaç yüz KB); açılışta doğrudan dizinlenir. Yoksa ya da bozuksa None."""
+    if not os.path.exists(RAYLI_YOLU):
+        return None
+    try:
+        from app.routing import guzergah as guz_modul
+        guz = guz_modul.indeks_kur(RAYLI_YOLU)
+        return guz if guz.hatlar else None
+    except Exception:  # noqa: BLE001  (çizgi dosyası olmadan da rota çalışır)
+        return None
+
+
 def durum() -> dict:
     g = _durum["graf"]
     guz = _durum["guzergah"]
+    rayli = _durum["rayli"]
     return {"hazir": g is not None and g.durak_sayisi > 0, "yukleniyor": _durum["yukleniyor"], "hata": _durum["hata"],
             "durak": g.durak_sayisi if g else 0, "ornek": len(g.paternler) if g else 0,
-            "sefer": g.sefer_sayisi() if g else 0, "guzergah_hat": len(guz.hatlar) if guz else 0}
+            "sefer": g.sefer_sayisi() if g else 0, "guzergah_hat": len(guz.hatlar) if guz else 0,
+            "rayli_hat": len(rayli.hatlar) if rayli else 0}
 
 
 def yukle() -> None:
@@ -71,10 +97,12 @@ def yukle() -> None:
             g = graph.yukle(oturum, ONBELLEK_YOLU)
         from app.routing import guzergah as guz_modul
         guz = guz_modul.oku(GUZERGAH_YOLU)     # yoksa None: resmî çizgisiz de çalışır
+        rayli = _rayli_oku()
         with _kilit:
             _durum["graf"] = g
             _durum["surum"] += 1
             _durum["guzergah"] = guz
+            _durum["rayli"] = rayli
     except Exception as e:  # noqa: BLE001  (API ayakta kalmalı; hata /api/plan/durum'da görünür)
         with _kilit:
             _durum["hata"] = f"{type(e).__name__}: {e}"

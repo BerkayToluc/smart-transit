@@ -222,6 +222,7 @@ export const tr = {
       "Google Haritalar yüklenemedi ya da anahtar kabul edilmedi. Rota adımları soldaki listede görünür; yer araması için enlem ve boylam girebilirsiniz.",
     baslangic: "Başlangıç",
     varis: "Varış",
+    osmAtif: "Raylı hat çizgileri © OpenStreetMap katkıcıları (ODbL).",
     arac: (hat: string, kapi: string, dk: number | null) => `${hat}, kapı ${kapi}${dk != null ? `, ${dk} dk` : ""}`,
   },
   hata: {

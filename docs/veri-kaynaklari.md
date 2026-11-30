@@ -374,3 +374,25 @@ metrobüs hatları dahil). Seyrek duraklı metrobüsü Google Directions'a oturt
   Tavşantepe 40.88222, 29.24889; Fevzi Çakmak-Hastane 40.88889, 29.26250; Yayalar-Şeyhli 40.90389, 29.27556; Kurtköy 40.91000, 29.29667;
   Sabiha Gökçen Havalimanı 40.90639, 29.31139.
 - **Yükleme:** `build_gtfs.py hepsi t5 m5x` ve `aktarma` (T5 Eminönü ve Küçükpazar–Haliç, Eyüpsultan Teleferik gibi yakın duraklarla bağlanır).
+
+
+## Raylı hat çizgileri (OpenStreetMap), #15
+
+- **Neden:** metro, tramvay, füniküler ve Marmaray bacakları haritada durak sırasındaki düz çizgilerle (ya da Google yola oturtmasıyla) çiziliyordu; Marmaray'ın Boğaz tüneli düz görünüyordu. Otobüs/metrobüs için resmî İETT çizgisi zaten kullanılıyor.
+- **Kaynak:** OpenStreetMap `route=subway|tram|light_rail|funicular|train` ilişkileri (Overpass API). Lisans ODbL: arayüzde "© OpenStreetMap contributors" atfı, resmî çizgili bir raylı bacak seçiliyken gösterilir.
+- **Üretim (internetli yerel makine):** `python scripts/rayli_cizgi.py` -> `data/rayli_cizgiler.geojson` (birkaç yüz KB; **commit'lenir**, sunucu açılışta okur). Yollar uç uca zincirlenir, 60 m'den büyük kopukluk ayrı çizgi olur. Rapor, hat başına çizgi sayısı ve km'yi, tanınmayan ilişkileri listeler. Ham yanıtı saklamak için `--kaydet overpass.json`, saklanandan üretmek için `--girdi overpass.json`. Sunucuda `ROTA_RAYLI_CIZGILER` ile dosya yolu değiştirilebilir.
+- **Eşleme:** `ref` (M1A, M2, T1, T5, F1, TF1 ...) hat kısa adıyla birebir; adında "Marmaray" geçen ilişki "Marmaray". Hat adı planlayıcıdaki `route_short_name` ile aynı olmalı; eşleşmeyenler raporlanır.
+- **Kullanım:** `app/routing/servis.py` dosyayı açılışta okur (`rayli_al()`); `app/plan_api.py` yalnızca raylı modlarda (metro, tram, rail, funicular) biniş→iniş kesitini `geometry: "resmi"` ile döndürür. Dosya yoksa davranış eskisi gibidir. `/api/plan/durum` `rayli_hat` sayısını gösterir.
+- **Altın testler:** `tests/altin/ciftler.json` (12 çift, hafta içi 08:30). `python scripts/altin_kaydet.py` yerel grafla sonuçları `tests/altin/ornek.json`'a yazar; `pytest -m gercek_veri` yeni sonucu kayıtla karşılaştırır (en hızlı süre ±%15, kayıttaki en iyi hat dizisi ilk 5'te). Veri ya da algoritma bilinçli değiştiyse yeniden kaydedilir. Gerçek veri yoksa test atlanır, CI'da yalnızca karşılaştırma mantığı sınanır.
+- **Vapur çizgileri (P1)** bu iş kapsamında değil: iskeleler arası deniz çizgisi için OSM `route=ferry` ilişkileri güvenilir değil; düz çizgi kalır.
+
+
+## Raylı hat çizgileri (OpenStreetMap), #15
+
+- **Neden:** metro, tramvay, füniküler ve Marmaray bacakları haritada durak sırasındaki düz çizgilerle (ya da Google yola oturtmasıyla) çiziliyordu; Marmaray'ın Boğaz tüneli düz görünüyordu. Otobüs/metrobüs için resmî İETT çizgisi zaten kullanılıyor.
+- **Kaynak:** OpenStreetMap `route=subway|tram|light_rail|funicular|train` ilişkileri (Overpass API). Lisans ODbL: arayüzde "© OpenStreetMap contributors" atfı, resmî çizgili bir raylı bacak seçiliyken gösterilir.
+- **Üretim (internetli yerel makine):** `python scripts/rayli_cizgi.py` -> `data/rayli_cizgiler.geojson` (birkaç yüz KB; **commit'lenir**, sunucu açılışta okur). Yollar uç uca zincirlenir, 60 m'den büyük kopukluk ayrı çizgi olur. Rapor, hat başına çizgi sayısı ve km'yi, tanınmayan ilişkileri listeler. Ham yanıtı saklamak için `--kaydet overpass.json`, saklanandan üretmek için `--girdi overpass.json`. Sunucuda `ROTA_RAYLI_CIZGILER` ile dosya yolu değiştirilebilir.
+- **Eşleme:** `ref` (M1A, M2, T1, T5, F1, TF1 ...) hat kısa adıyla birebir; adında "Marmaray" geçen ilişki "Marmaray". Hat adı planlayıcıdaki `route_short_name` ile aynı olmalı; eşleşmeyenler raporlanır.
+- **Kullanım:** `app/routing/servis.py` dosyayı açılışta okur (`rayli_al()`); `app/plan_api.py` yalnızca raylı modlarda (metro, tram, rail, funicular) biniş→iniş kesitini `geometry: "resmi"` ile döndürür. Dosya yoksa davranış eskisi gibidir. `/api/plan/durum` `rayli_hat` sayısını gösterir.
+- **Altın testler:** `tests/altin/ciftler.json` (12 çift, hafta içi 08:30). `python scripts/altin_kaydet.py` yerel grafla sonuçları `tests/altin/ornek.json`'a yazar; `pytest -m gercek_veri` yeni sonucu kayıtla karşılaştırır (en hızlı süre ±%15, kayıttaki en iyi hat dizisi ilk 5'te). Veri ya da algoritma bilinçli değiştiyse yeniden kaydedilir. Gerçek veri yoksa test atlanır, CI'da yalnızca karşılaştırma mantığı sınanır.
+- **Vapur çizgileri (P1)** bu iş kapsamında değil: iskeleler arası deniz çizgisi için OSM `route=ferry` ilişkileri güvenilir değil; düz çizgi kalır.

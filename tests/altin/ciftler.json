@@ -1,0 +1,19 @@
+{
+  "aciklama": "Altın-sonuç çiftleri (#15). Hafta içi 08:30 kalkış. Koordinatlar semt/istasyon merkezleridir. Kayıt: python scripts/altin_kaydet.py",
+  "gun": 0,
+  "saat": "08:30",
+  "ciftler": [
+    {"ad": "Kadıköy iskele -> Taksim (vapur/metro)", "bas": [40.9903, 29.0229], "bit": [41.0370, 28.9850]},
+    {"ad": "Avcılar -> Kadıköy (metrobüs + Marmaray/vapur)", "bas": [40.9795, 28.7217], "bit": [40.9903, 29.0229]},
+    {"ad": "İstanbul Havalimanı -> Taksim (M11 + M2)", "bas": [41.2619, 28.7419], "bit": [41.0370, 28.9850]},
+    {"ad": "Sabiha Gökçen -> Kadıköy (M4)", "bas": [40.8986, 29.3092], "bit": [40.9903, 29.0229]},
+    {"ad": "Üsküdar -> Sirkeci (Marmaray)", "bas": [41.0226, 29.0153], "bit": [41.0171, 28.9770]},
+    {"ad": "Beşiktaş -> Levent (otobüs/metro)", "bas": [41.0422, 29.0067], "bit": [41.0820, 29.0110]},
+    {"ad": "Bakırköy -> Mecidiyeköy", "bas": [40.9819, 28.8772], "bit": [41.0675, 28.9961]},
+    {"ad": "Beylikdüzü -> Zincirlikuyu (metrobüs)", "bas": [41.0019, 28.6419], "bit": [41.0675, 29.0127]},
+    {"ad": "Eminönü -> Alibeyköy (T5)", "bas": [41.0176, 28.9706], "bit": [41.0869, 28.9439]},
+    {"ad": "Çekmeköy -> Üsküdar (M5)", "bas": [41.0144, 29.1892], "bit": [41.0226, 29.0153]},
+    {"ad": "Taksim -> Sultanahmet (füniküler/tramvay)", "bas": [41.0370, 28.9850], "bit": [41.0054, 28.9768]},
+    {"ad": "Kabataş -> Kadıköy (vapur)", "bas": [41.0366, 29.0003], "bit": [40.9903, 29.0229]}
+  ]
+}
