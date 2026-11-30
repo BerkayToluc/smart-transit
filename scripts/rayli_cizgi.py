@@ -95,7 +95,7 @@ def zincirle(yollar: list[list[tuple[float, float]]], bosluk_m: float = BOSLUK_M
 
 def geojson_kur(overpass: dict) -> tuple[dict, dict]:
     """Overpass yanıtından (GeoJSON, rapor). Rapor: {hat: [çizgi sayısı, km]} ve eşleşmeyen ilişkiler."""
-    ozellikler, rapor, atlanan = [], {}, []
+    ozellikler, rapor, atlanan, parcali = [], {}, [], []
     for el in overpass.get("elements", []):
         if el.get("type") != "relation":
             continue
@@ -108,6 +108,10 @@ def geojson_kur(overpass: dict) -> tuple[dict, dict]:
                   for m in el.get("members", [])
                   if m.get("type") == "way" and m.get("geometry") and not (m.get("role") or "").startswith(RAY_DISI_ROLLER)]
         cizgiler = zincirle(yollar)
+        if len(cizgiler) > 1:                                  # birleşemeyen parçalar: en yakın uçlar arası mesafe (kopukluğun gerçek mi, eşik mi olduğunu gösterir)
+            uclar = [(i, p) for i, c in enumerate(cizgiler) for p in (c[0], c[-1])]
+            en = min((_m(p, q) for k, (i, p) in enumerate(uclar) for j, q in uclar[k + 1:] if i != j), default=None)
+            parcali.append(f"{hat} (ilişki {el['id']}): {len(cizgiler)} parça, en yakın iki uç {en:.0f} m" if en is not None else hat)
         for i, c in enumerate(cizgiler):
             km = sum(_m(c[k], c[k + 1]) for k in range(len(c) - 1)) / 1000
             ozellikler.append({"type": "Feature",
@@ -116,7 +120,7 @@ def geojson_kur(overpass: dict) -> tuple[dict, dict]:
             r = rapor.setdefault(hat, [0, 0.0])
             r[0] += 1
             r[1] += km
-    return {"type": "FeatureCollection", "features": ozellikler}, {"hatlar": rapor, "atlanan": sorted(set(atlanan))}
+    return {"type": "FeatureCollection", "features": ozellikler}, {"hatlar": rapor, "atlanan": sorted(set(atlanan)), "parcali": parcali}
 
 
 def indir(log=print, adresler=OVERPASS, zaman_asimi=ZAMAN_ASIMI_SN, bekle=time.sleep) -> dict:
@@ -172,6 +176,10 @@ def main(argv=None) -> int:
     print(f"{a.cikti}: {len(gj['features'])} çizgi, {os.path.getsize(a.cikti) / 1024:.0f} KB")
     for hat, (n, km) in sorted(rapor["hatlar"].items()):
         print(f"  {hat:9s} {n:3d} çizgi {km:7.1f} km")
+    if rapor["parcali"]:
+        print("Birleşemeyen (parçalı) ilişkiler:")
+        for p in rapor["parcali"]:
+            print("  " + p)
     if rapor["atlanan"]:
         print("Eşleşmeyen ilişkiler (hat adı tanınmadı, atlandı): " + ", ".join(rapor["atlanan"][:20]))
     return 0
