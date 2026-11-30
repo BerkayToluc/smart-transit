@@ -1,0 +1,367 @@
+{
+ "graf_parmak_izi": "v1|ibb@2026-11-19 17:44:27.311668;iett@2026-11-18 23:00:13.699095;kume@2026-11-30 21:42:02.210268;m11@2026-11-23 18:41:29.379668;m4x@2026-11-30 21:41:51.013690;m5x@2026-11-30 17:52:30.623447;marmaray@2026-11-19 16:18:44.509082;t5@2026-11-30 17:52:30.578031;vapur@2026-11-19 18:05:58.416989|tr=23886",
+ "sonuclar": {
+  "Kadıköy iskele -> Taksim (vapur/metro)": [
+   {
+    "hatlar": [
+     "14R",
+     "129T"
+    ],
+    "sure": 2646,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "KDK-KBT"
+    ],
+    "sure": 2989,
+    "aktarma": 0
+   },
+   {
+    "hatlar": [
+     "KBT-ADA"
+    ],
+    "sure": 4489,
+    "aktarma": 0
+   }
+  ],
+  "Avcılar -> Kadıköy (metrobüs + Marmaray/vapur)": [
+   {
+    "hatlar": [
+     "76D",
+     "98AB",
+     "Marmaray",
+     "M4"
+    ],
+    "sure": 4359,
+    "aktarma": 3
+   },
+   {
+    "hatlar": [
+     "76D",
+     "MR20",
+     "Marmaray",
+     "M4"
+    ],
+    "sure": 4359,
+    "aktarma": 3
+   },
+   {
+    "hatlar": [
+     "34BZ",
+     "Marmaray",
+     "M4"
+    ],
+    "sure": 5133,
+    "aktarma": 2
+   },
+   {
+    "hatlar": [
+     "76D",
+     "98AB",
+     "Marmaray"
+    ],
+    "sure": 4949,
+    "aktarma": 2
+   },
+   {
+    "hatlar": [
+     "76D",
+     "MR20",
+     "Marmaray"
+    ],
+    "sure": 4949,
+    "aktarma": 2
+   }
+  ],
+  "İstanbul Havalimanı -> Taksim (M11 + M2)": [
+   {
+    "hatlar": [
+     "M11",
+     "M2"
+    ],
+    "sure": 4131,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "M11",
+     "46T"
+    ],
+    "sure": 4465,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "H-1",
+     "89T"
+    ],
+    "sure": 4762,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "H-3",
+     "89C"
+    ],
+    "sure": 8101,
+    "aktarma": 1
+   }
+  ],
+  "Sabiha Gökçen M4 istasyonu -> Kadıköy (M4)": [
+   {
+    "hatlar": [
+     "M4",
+     "M4"
+    ],
+    "sure": 3833,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "SG-1",
+     "M4"
+    ],
+    "sure": 4875,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "SG-1",
+     "19EK"
+    ],
+    "sure": 4943,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "UM73",
+     "18K"
+    ],
+    "sure": 6604,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "133K",
+     "16D"
+    ],
+    "sure": 6979,
+    "aktarma": 1
+   }
+  ],
+  "Üsküdar -> Sirkeci (Marmaray)": [
+   {
+    "hatlar": [
+     "12",
+     "Marmaray"
+    ],
+    "sure": 941,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "6",
+     "Marmaray"
+    ],
+    "sure": 941,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "Marmaray"
+    ],
+    "sure": 1421,
+    "aktarma": 0
+   },
+   {
+    "hatlar": [
+     "USK-EMN"
+    ],
+    "sure": 2054,
+    "aktarma": 0
+   },
+   {
+    "hatlar": [
+     "USK-HLC"
+    ],
+    "sure": 4974,
+    "aktarma": 0
+   }
+  ],
+  "Beşiktaş -> Levent (otobüs/metro)": [
+   {
+    "hatlar": [
+     "29D"
+    ],
+    "sure": 871,
+    "aktarma": 0
+   },
+   {
+    "hatlar": [
+     "29C"
+    ],
+    "sure": 1136,
+    "aktarma": 0
+   },
+   {
+    "hatlar": [
+     "41E"
+    ],
+    "sure": 1205,
+    "aktarma": 0
+   },
+   {
+    "hatlar": [
+     "62G"
+    ],
+    "sure": 1119,
+    "aktarma": 0
+   }
+  ],
+  "Bakırköy -> Mecidiyeköy": [
+   {
+    "hatlar": [
+     "Marmaray",
+     "M2"
+    ],
+    "sure": 2439,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "98Y",
+     "92Ş"
+    ],
+    "sure": 3343,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "98AB",
+     "34BZ"
+    ],
+    "sure": 3572,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "98",
+     "34G"
+    ],
+    "sure": 3867,
+    "aktarma": 1
+   }
+  ],
+  "Beylikdüzü -> Zincirlikuyu (metrobüs)": [
+   {
+    "hatlar": [
+     "BM7",
+     "145",
+     "76D",
+     "34BZ"
+    ],
+    "sure": 7000,
+    "aktarma": 3
+   },
+   {
+    "hatlar": [
+     "BM7",
+     "34BZ"
+    ],
+    "sure": 8200,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "BM7",
+     "76G",
+     "34BZ"
+    ],
+    "sure": 7780,
+    "aktarma": 2
+   },
+   {
+    "hatlar": [
+     "BM6",
+     "34G"
+    ],
+    "sure": 8707,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "145T",
+     "41AT"
+    ],
+    "sure": 10572,
+    "aktarma": 1
+   }
+  ],
+  "Eminönü -> Alibeyköy (T5)": [
+   {
+    "hatlar": [
+     "T5"
+    ],
+    "sure": 2525,
+    "aktarma": 0
+   }
+  ],
+  "Çekmeköy -> Üsküdar (M5)": [
+   {
+    "hatlar": [
+     "11ÜS"
+    ],
+    "sure": 2048,
+    "aktarma": 0
+   },
+   {
+    "hatlar": [
+     "M5"
+    ],
+    "sure": 2076,
+    "aktarma": 0
+   }
+  ],
+  "Taksim -> Sultanahmet (füniküler/tramvay)": [
+   {
+    "hatlar": [
+     "46Ç",
+     "T1"
+    ],
+    "sure": 1592,
+    "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "T1"
+    ],
+    "sure": 1892,
+    "aktarma": 0
+   }
+  ],
+  "Kabataş -> Kadıköy (vapur)": [
+   {
+    "hatlar": [
+     "KDK-BSK"
+    ],
+    "sure": 2615,
+    "aktarma": 0
+   },
+   {
+    "hatlar": [
+     "KBT-ADA"
+    ],
+    "sure": 3515,
+    "aktarma": 0
+   },
+   {
+    "hatlar": [
+     "KDK-KBT"
+    ],
+    "sure": 4115,
+    "aktarma": 0
+   }
+  ]
+ }
+}
