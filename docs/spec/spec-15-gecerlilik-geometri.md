@@ -1,5 +1,7 @@
 # Spec #15: Raylı/vapur rota geometrisi ve altın-sonuç testleri
 
+> **Durum (30.11.2026):** P0 uygulandı: raylı hat çizgileri OSM'den (`scripts/rayli_cizgi.py`, `data/rayli_cizgiler.geojson`) ve altın-sonuç testleri (`tests/test_altin_rotalar.py`, `scripts/altin_kaydet.py`). Çizgi dosyası yerelde üretilip commit'lenmeli. Vapur çizgileri (P1) ve gerçek zamanlı animasyon (P2) kapsam dışı.
+
 ## Problem
 Otobüs ve metrobüs bacakları resmî İETT çizgisiyle çiziliyor; metro, tramvay, Marmaray ve vapur ise durak sırasındaki düz çizgilerle
 (ya da Google snapping ile) çiziliyor. Marmaray gibi uzun rayda çizgi gerçek hattı izlemiyor. Altın-sonuç (bilinen rota) testleri de
