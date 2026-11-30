@@ -73,7 +73,11 @@ def test_gercek_veride_sonuclar_kayitla_uyumlu():
     if g is None:
         pytest.skip("graf okunamadı")
     kayit = json.load(open(altin_kaydet.ORNEK, encoding="utf-8"))["sonuclar"]
-    yeni = altin_kaydet.planla_tum(g, json.load(open(altin_kaydet.CIFTLER, encoding="utf-8")))
+    tanim = json.load(open(altin_kaydet.CIFTLER, encoding="utf-8"))
+    adlar = {c["ad"] for c in tanim["ciftler"]}
+    assert set(kayit) == adlar, (f"kayıt güncel değil (çift adları uyuşmuyor); yeniden kaydedin: python scripts/altin_kaydet.py. "
+                                 f"Yalnızca kayıtta: {sorted(set(kayit) - adlar)}; yalnızca çiftlerde: {sorted(adlar - set(kayit))}")
+    yeni = altin_kaydet.planla_tum(g, tanim)
     sorunlar = {ad: f for ad in kayit if (f := altin_kaydet.farklar(kayit[ad], yeni.get(ad, [])))}
     assert not sorunlar, json.dumps(sorunlar, ensure_ascii=False, indent=1)
 
