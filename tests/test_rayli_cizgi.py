@@ -286,3 +286,19 @@ def test_ayni_hattin_farkli_iliskileri_ortak_dugumden_birlesir_karsi_yon_birlesm
     m7 = [f for f in gj["features"] if f["properties"]["HAT_KODU"] == "M7"]
     assert len(m7) == 2 and sorted(len(f["geometry"]["coordinates"]) for f in m7) == [3, 3]       # (a+b) tek çizgi; c ayrı
     assert rapor["hatlar"]["M7"][0] == 2
+
+
+def test_rayli_hazirla_dolambac_siniri_gevsetir(tmp_path):
+    # çizgi kuzeye 2500 m, doğuya 1000 m, güneye 2500 m: yol 6 km, kuş uçuşu iki durak arası 1 km (otobüs sınırı 3 x 1 + 1,5 = 4,5 km)
+    yol_ = [(0, 0), (0, 2500), (1000, 2500), (1000, 0)]                   # (doğu, kuzey) m
+    gj = {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"HAT_KODU": "M11"},
+          "geometry": {"type": "LineString", "coordinates": [[nokta(k, d)[1], nokta(k, d)[0]] for d, k in yol_]}}]}
+    p = tmp_path / "r.geojson"
+    p.write_text(json.dumps(gj))
+    bas, bit = nokta(20, 0), nokta(20, 1000)
+    otobus = guzergah.indeks_kur(str(p))
+    assert otobus.dolambac == guzergah.DOLAMBAC_OTOBUS and otobus.dilimle("M11", bas, bit) is None
+    rayli = guzergah.rayli_hazirla(guzergah.indeks_kur(str(p)))
+    assert rayli.dolambac == guzergah.DOLAMBAC_RAYLI and rayli.dilimle("M11", bas, bit) is not None
+    import pickle
+    assert pickle.loads(pickle.dumps(rayli)).dolambac == guzergah.DOLAMBAC_RAYLI           # pickle gidiş dönüşte korunur

@@ -45,7 +45,8 @@ def neden(rayli, hat: str, bas: tuple, bit: tuple) -> str:
         return f"durak çizgiden uzak: biniş {min(d_b):.0f} m, iniş {min(d_i):.0f} m (eşik {esik:.0f} m)"
     if not any(b <= esik and i <= esik for b, i in zip(d_b, d_i)):
         return f"iki durak ayrı parçalarda (çizgi kopuk): {len(parcalar)} parça"
-    return "iki durak aynı parçada ama kesit reddedildi (iniş binişten geride, 30 m'den kısa ya da düz mesafenin 3 katından uzun)"
+    return (f"iki durak aynı parçada ama kesit reddedildi (iniş binişten geride, {guzergah.EN_AZ_ILERI_M:.0f} m'den kısa ya da düz mesafenin "
+            f"{rayli.dolambac:g} katından uzun)")
 
 
 def kapsam(g, rayli) -> dict:
@@ -86,7 +87,7 @@ def main() -> int:
     if not os.path.exists(rayli_yol):
         print("data/rayli_cizgiler.geojson yok: önce python scripts/rayli_cizgi.py")
         return 1
-    rayli = guzergah.cift_yon_ekle(guzergah.takma_adlar_ekle(guzergah.indeks_kur(rayli_yol)))
+    rayli = guzergah.rayli_hazirla(guzergah.indeks_kur(rayli_yol))
     sonuc = kapsam(g, rayli)
     print(f"{'hat':10s} {'mod':9s} {'örüntü':>7s} {'kesit':>6s} {'çizgiyle':>9s}  not")
     for hat, s in sorted(sonuc.items()):

@@ -62,7 +62,7 @@ def _rayli_oku():
         return None
     try:
         from app.routing import guzergah as guz_modul
-        guz = guz_modul.cift_yon_ekle(guz_modul.takma_adlar_ekle(guz_modul.indeks_kur(RAYLI_YOLU)))
+        guz = guz_modul.rayli_hazirla(guz_modul.indeks_kur(RAYLI_YOLU))
         return guz if guz.hatlar else None
     except Exception:  # noqa: BLE001  (çizgi dosyası olmadan da rota çalışır)
         return None
