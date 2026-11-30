@@ -60,3 +60,9 @@ test("ad temizlenir ve kısaltılır; tüm modlar seçiliyse modlar yazılmaz", 
 test("geçersiz tarih/saat zamanı yok sayar", () => {
   assert.deepEqual(baglantiCoz("?t=k&d=2026-13-45T25:61").zaman.tip, "simdi");
 });
+
+test("teleferik (cable_car) geçerli mod değil: eski bağlantılardaki yok sayılır", () => {
+  assert.ok(!GECERLI_MODLAR.includes("cable_car"));
+  assert.deepEqual(baglantiCoz("?modlar=metro,cable_car,bus").modlar, ["metro", "bus"]);
+  assert.equal(baglantiCoz("?modlar=cable_car").modlar, null);
+});

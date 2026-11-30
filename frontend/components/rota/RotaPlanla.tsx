@@ -71,7 +71,7 @@ export default function RotaPlanla() {
       dest: { lat: bit.nokta.lat, lng: bit.nokta.lng, name: bit.nokta.name },
       depart_at: zaman.tip === "kalkis" && zaman.deger ? `${zaman.deger}:00+03:00` : undefined,
       arrive_by: zaman.tip === "varis" && zaman.deger ? `${zaman.deger}:00+03:00` : undefined,
-      modes: modlar.size === MODLAR.length ? undefined : ([...modlar] as Mod[]),
+      modes: [...modlar] as Mod[],     // her zaman açık liste: "tümü" bile gönderilir ki seçicide olmayan modlar (teleferik) önerilmesin
       preference: tercih,
       max_walk_m: maxYurume,
       max_results: 4,

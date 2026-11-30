@@ -10,8 +10,7 @@ export const MODLAR: { id: Mod }[] = [
   { id: "metrobus" },
   { id: "bus" },
   { id: "funicular" },
-  { id: "cable_car" },
-];
+];     // teleferik (cable_car) bilerek yok: seçicide görünmez ve istekte hiç gönderilmez (rota teleferik önermez)
 
 type ModAdlari = Mesajlar["mod"];
 const modKaydi = (t: Mesajlar, mod: string) => (mod === "walk" ? null : (t.mod[mod as Exclude<keyof ModAdlari, "walk">] ?? null));
