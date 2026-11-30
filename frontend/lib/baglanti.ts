@@ -18,7 +18,7 @@ export interface UrlDurum {
   maxYurume: number;
 }
 
-export const GECERLI_MODLAR = ["metro", "tram", "rail", "ferry", "metrobus", "bus", "funicular", "cable_car"];
+export const GECERLI_MODLAR = ["metro", "tram", "rail", "ferry", "metrobus", "bus", "funicular"];   // teleferik kaldırıldı: eski bağlantılardaki "cable_car" yok sayılır
 const TERCIHLER = ["fastest", "fewest_transfers", "least_walking"] as const;
 export const VARSAYILAN_YURUME = 800;
 const ENLEM: [number, number] = [40.7, 41.7];

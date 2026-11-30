@@ -6,7 +6,7 @@
     {"ad": "Kadıköy iskele -> Taksim (vapur/metro)", "bas": [40.9903, 29.0229], "bit": [41.0370, 28.9850]},
     {"ad": "Avcılar -> Kadıköy (metrobüs + Marmaray/vapur)", "bas": [40.9795, 28.7217], "bit": [40.9903, 29.0229]},
     {"ad": "İstanbul Havalimanı -> Taksim (M11 + M2)", "bas": [41.2619, 28.7419], "bit": [41.0370, 28.9850]},
-    {"ad": "Sabiha Gökçen -> Kadıköy (M4)", "bas": [40.8986, 29.3092], "bit": [40.9903, 29.0229]},
+    {"ad": "Sabiha Gökçen M4 istasyonu -> Kadıköy (M4)", "bas": [40.9064, 29.3114], "bit": [40.9903, 29.0229]},
     {"ad": "Üsküdar -> Sirkeci (Marmaray)", "bas": [41.0226, 29.0153], "bit": [41.0171, 28.9770]},
     {"ad": "Beşiktaş -> Levent (otobüs/metro)", "bas": [41.0422, 29.0067], "bit": [41.0820, 29.0110]},
     {"ad": "Bakırköy -> Mecidiyeköy", "bas": [40.9819, 28.8772], "bit": [41.0675, 28.9961]},
