@@ -191,6 +191,20 @@ def takma_adlar_ekle(g: Guzergah) -> Guzergah:
     for ad, hedef in TAKMA_ADLAR.items():
         if ad not in g.hatlar and hedef in g.hatlar:
             g.hatlar[ad] = g.hatlar[hedef]
+    g._onbellek.clear()
+    return g
+
+
+def cift_yon_ekle(g: Guzergah) -> Guzergah:
+    """Her çizginin TERS yönlü kopyasını da ekler (raylı hatlar için).
+
+    Çizgi parçaları birleştirilirken yönü rastgele kalabilir (ya da OSM'de yalnızca tek yön ilişkisi vardır); `dilimle` yalnızca ileri
+    yönde kesit verir. Ters kopya sayesinde iki yöndeki yolculuk da çizilir. Tekrar çağrılırsa ikinci kopya eklenmez."""
+    for parcalar in g.hatlar.values():
+        if any(p.kod.endswith("#ters") for p in parcalar):
+            continue
+        parcalar.extend(Parca(p.kod + "#ters", array("d", reversed(p.lat)), array("d", reversed(p.lon))) for p in list(parcalar))
+    g._onbellek.clear()                      # önceki (ters kopyasız) sonuçlar geçersiz
     return g
 
 
