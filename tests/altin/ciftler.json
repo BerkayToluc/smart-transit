@@ -10,7 +10,7 @@
     {"ad": "Üsküdar -> Sirkeci (Marmaray)", "bas": [41.0226, 29.0153], "bit": [41.0171, 28.9770]},
     {"ad": "Beşiktaş -> Levent (otobüs/metro)", "bas": [41.0422, 29.0067], "bit": [41.0820, 29.0110]},
     {"ad": "Bakırköy -> Mecidiyeköy", "bas": [40.9819, 28.8772], "bit": [41.0675, 28.9961]},
-    {"ad": "Beylikdüzü -> Zincirlikuyu (metrobüs)", "bas": [41.0019, 28.6419], "bit": [41.0675, 29.0127]},
+    {"ad": "Beylikdüzü metrobüs durağı -> Zincirlikuyu (34BZ)", "bas": [41.01011, 28.65598], "bit": [41.0675, 29.0127]},
     {"ad": "Eminönü -> Alibeyköy (T5)", "bas": [41.0176, 28.9706], "bit": [41.0869, 28.9439]},
     {"ad": "Çekmeköy -> Üsküdar (M5)", "bas": [41.0144, 29.1892], "bit": [41.0226, 29.0153]},
     {"ad": "Taksim -> Sultanahmet (füniküler/tramvay)", "bas": [41.0370, 28.9850], "bit": [41.0054, 28.9768]},
