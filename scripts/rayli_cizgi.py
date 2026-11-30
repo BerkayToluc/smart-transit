@@ -95,7 +95,8 @@ def zincirle(yollar: list[list[tuple[float, float]]], bosluk_m: float = BOSLUK_M
 
 def geojson_kur(overpass: dict) -> tuple[dict, dict]:
     """Overpass yanıtından (GeoJSON, rapor). Rapor: {hat: [çizgi sayısı, km]} ve eşleşmeyen ilişkiler."""
-    ozellikler, rapor, atlanan, parcali = [], {}, [], []
+    hat_parcalari: dict[str, list[list[tuple[float, float]]]] = {}
+    rapor, atlanan, parcali = {}, [], []
     for el in overpass.get("elements", []):
         if el.get("type") != "relation":
             continue
@@ -112,10 +113,14 @@ def geojson_kur(overpass: dict) -> tuple[dict, dict]:
             uclar = [(i, p) for i, c in enumerate(cizgiler) for p in (c[0], c[-1])]
             en = min((_m(p, q) for k, (i, p) in enumerate(uclar) for j, q in uclar[k + 1:] if i != j), default=None)
             parcali.append(f"{hat} (ilişki {el['id']}): {len(cizgiler)} parça, en yakın iki uç {en:.0f} m" if en is not None else hat)
-        for i, c in enumerate(cizgiler):
+        hat_parcalari.setdefault(hat, []).extend(cizgiler)
+    # Aynı hattın FARKLI ilişkileri (ör. M7: Yıldız-Mecidiyeköy ve Mecidiyeköy-Mahmutbey ayrı ilişkiler) ortak düğümden (3 m) birleştirilir;
+    # karşı yön rayı (genelde birkaç m ötede) birleştirilmez. Uzak kopukluklar (60 m) yalnızca ilişki içinde birleşir.
+    ozellikler = []
+    for hat, parcalar in hat_parcalari.items():
+        for i, c in enumerate(zincirle(parcalar, bosluk_m=ORTAK_NOKTA_M)):
             km = sum(_m(c[k], c[k + 1]) for k in range(len(c) - 1)) / 1000
-            ozellikler.append({"type": "Feature",
-                               "properties": {"HAT_KODU": hat, "GUZERGAH_KODU": f"{hat}_{el['id']}_{i}", "ad": etiket.get("name", "")},
+            ozellikler.append({"type": "Feature", "properties": {"HAT_KODU": hat, "GUZERGAH_KODU": f"{hat}_{i}"},
                                "geometry": {"type": "LineString", "coordinates": [[lo, la] for la, lo in c]}})
             r = rapor.setdefault(hat, [0, 0.0])
             r[0] += 1

@@ -184,6 +184,7 @@ def test_servis_rayli_oku_takma_adlari_uygular_ve_dosya_yoksa_none(tmp_path, mon
     monkeypatch.setattr(servis, "RAYLI_YOLU", str(p))
     guz = servis._rayli_oku()
     assert guz is not None and "M2A" in guz.hatlar and "M2" in guz.hatlar
+    assert any(p.kod.endswith("#ters") for p in guz.hatlar["M2"])               # ters yönlü kopyalar eklendi
     monkeypatch.setattr(servis, "RAYLI_YOLU", str(tmp_path / "yok.geojson"))
     assert servis._rayli_oku() is None
     (tmp_path / "bozuk.geojson").write_text("{bozuk")
@@ -255,3 +256,33 @@ def test_kapsam_basarisiz_kesit_nedenleri(ag, tmp_path):  # noqa: F811
     ag.sefer("T9", "tram", [("A", "08:10"), ("B", "08:20")], hizmet="hi", gunler=HAFTA_ICI, kimlik="b1")
     s = rayli_kapsam.kapsam(ag.graf(), rayli)
     assert s["T9"]["basarisiz"] and s["T9"]["basarisiz"][0][2] == "hat adı çizgi dosyasında yok"
+
+
+def test_cift_yon_ters_yonlu_yolculugu_da_cizer(tmp_path):
+    # tek yönlü çizgi (batı -> doğu); ters yönde (doğu -> batı) kesit yalnızca ters kopyayla çıkar
+    gj = {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {"HAT_KODU": "M4"},
+          "geometry": {"type": "LineString", "coordinates": [[nokta(0, d)[1], nokta(0, d)[0]] for d in range(0, 5001, 500)]}}]}
+    p = tmp_path / "r.geojson"
+    p.write_text(json.dumps(gj))
+    guz = guzergah.indeks_kur(str(p))
+    bas, bit = nokta(20, 4000), nokta(20, 1000)
+    assert guz.dilimle("M4", bas, bit) is None and guz.dilimle("M4", bit, bas) is not None
+    guzergah.cift_yon_ekle(guz)
+    ters = guz.dilimle("M4", bas, bit)
+    assert ters is not None and ters[0] == bas and ters[-1] == bit
+    assert len(guz.hatlar["M4"]) == 2
+    guzergah.cift_yon_ekle(guz)
+    assert len(guz.hatlar["M4"]) == 2                                          # ikinci çağrıda kopya eklenmez
+
+
+def test_ayni_hattin_farkli_iliskileri_ortak_dugumden_birlesir_karsi_yon_birlesmez():
+    def rel(i, *noktalar):
+        return {"type": "relation", "id": i, "tags": {"route": "subway", "ref": "M7"}, "members": [yol(*noktalar)]}
+
+    a = rel(1, (0, 0), (1000, 0))                  # Yıldız - Mecidiyeköy
+    b = rel(2, (1000, 0), (2000, 0))               # Mecidiyeköy - Mahmutbey (aynı düğümden devam)
+    c = rel(3, (2000, 10), (1000, 10), (0, 10))    # karşı yön rayı, 10 m yanda
+    gj, rapor = rayli_cizgi.geojson_kur({"elements": [a, b, c]})
+    m7 = [f for f in gj["features"] if f["properties"]["HAT_KODU"] == "M7"]
+    assert len(m7) == 2 and sorted(len(f["geometry"]["coordinates"]) for f in m7) == [3, 3]       # (a+b) tek çizgi; c ayrı
+    assert rapor["hatlar"]["M7"][0] == 2
