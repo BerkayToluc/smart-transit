@@ -18,6 +18,8 @@ KOD_ANAHTARLARI = ("HAT_KODU", "hat_kodu")
 GUZERGAH_ANAHTARLARI = ("GUZERGAH_KODU", "guzergah_kodu")
 EN_COK_SAPMA_M = 200.0        # durağın çizgiden en çok bu kadar uzakta olmasına izin verilir
 EN_AZ_ILERI_M = 30.0          # iniş, binişten çizgi boyunca en az bu kadar ileride olmalı
+DOLAMBAC_OTOBUS = 3.0         # kesit, düz mesafenin bu katı + 1,5 km'den uzunsa reddedilir (hatalı döngü/geri dönüş)
+DOLAMBAC_RAYLI = 5.0          # raylı hatlar daha çok dolanır (ör. M11 Gayrettepe-Halkalı: 69 km, kuş uçuşu 20 km)
 UC_BAGLAMA_M = 120.0          # durak çizgiye bundan yakınsa kesitin ucuna durak konumu eklenir (daha uzaksa eklenmez)
 _KY = 111_000.0
 
@@ -86,13 +88,15 @@ class Guzergah:
     def __init__(self, hatlar: Dict[str, List[Parca]]):
         self.hatlar = hatlar
         self.surum = SURUM
+        self.dolambac = DOLAMBAC_OTOBUS
         self._onbellek: Dict[tuple, Optional[List[Tuple[float, float]]]] = {}
 
     def __getstate__(self):
-        return {"hatlar": self.hatlar, "surum": self.surum}
+        return {"hatlar": self.hatlar, "surum": self.surum, "dolambac": self.dolambac}
 
     def __setstate__(self, d):
         self.hatlar, self.surum, self._onbellek = d["hatlar"], d["surum"], {}
+        self.dolambac = d.get("dolambac", DOLAMBAC_OTOBUS)
 
     def dilimle(self, hat: Optional[str], bas: Tuple[float, float], bit: Tuple[float, float]) -> Optional[List[Tuple[float, float]]]:
         """`hat`ın çizgisinden biniş→iniş arası parça [(enlem, boylam), ...]; uygun çizgi yoksa None.
@@ -112,7 +116,7 @@ class Guzergah:
             for d1, s1, i1, t1 in aday_b:
                 for d2, s2, i2, t2 in aday_i:
                     uzunluk = s2 - s1
-                    if uzunluk < EN_AZ_ILERI_M or uzunluk > duz * 3 + 1500:
+                    if uzunluk < EN_AZ_ILERI_M or uzunluk > duz * self.dolambac + 1500:
                         continue
                     puan = uzunluk + 4 * (d1 + d2)
                     if puan < en_iyi_puan:
@@ -205,6 +209,15 @@ def cift_yon_ekle(g: Guzergah) -> Guzergah:
             continue
         parcalar.extend(Parca(p.kod + "#ters", array("d", reversed(p.lat)), array("d", reversed(p.lon))) for p in list(parcalar))
     g._onbellek.clear()                      # önceki (ters kopyasız) sonuçlar geçersiz
+    return g
+
+
+def rayli_hazirla(g: Guzergah) -> Guzergah:
+    """Raylı hat çizgi dizinini kullanıma hazırlar: takma adlar, ters yönlü kopyalar ve raylı için gevşek dolambaç sınırı."""
+    takma_adlar_ekle(g)
+    cift_yon_ekle(g)
+    g.dolambac = DOLAMBAC_RAYLI
+    g._onbellek.clear()
     return g
 
 
