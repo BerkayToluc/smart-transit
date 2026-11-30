@@ -87,3 +87,25 @@ def test_varsayilan_hedef_veritabani_varsa_adres_yoksa_none(tmp_path):
     var = tmp_path / "gtfs.db"
     var.write_bytes(b"")
     assert altin_kaydet.varsayilan_hedef(str(var)) == "sqlite:///gtfs_data/gtfs.db"
+
+
+def test_hat_saatleri_supheli_hizi_isaretler(ag):  # noqa: F811
+    """İki durak arası 10 km 3 dakikada (200 km/s) ise işaretlenir; makul hız (30 km/s) işaretlenmez."""
+    from tests.test_guzergah import nokta
+    sys.path.insert(0, os.path.join(KOK, "scripts"))
+    import hat_saatleri
+    ag.durak("A", 0, 0)
+    ag.durak("B", 0, 10_000)
+    ag.durak("C", 0, 11_000)
+    ag.sefer("X1", "bus", [("A", "08:40"), ("B", "08:43"), ("C", "08:45")], hizmet="hi", gunler=HAFTA_ICI, kimlik="a1")
+    g = ag.graf()
+    p = next(p for p in g.paternler if g.hat_kisa[p.hat] == "X1")
+    s = hat_saatleri.sefer_sec(p, 8 * 3600 + 30 * 60)
+    assert s is not None
+    r = hat_saatleri.satirlar(g, p, s)
+    assert [x["ad"] for x in r] == ["A", "B", "C"] and r[0]["km"] is None
+    assert r[1]["km"] == pytest.approx(10.0, abs=0.2) and r[1]["supheli"] and 190 < r[1]["hiz_kmh"] < 210
+    assert not r[2]["supheli"] and 25 < r[2]["hiz_kmh"] < 35                  # 1 km / 2 dk = 30 km/s
+    assert r[2]["dk"] == 5.0
+    assert hat_saatleri.sefer_sec(p, 23 * 3600) == s                          # sonrası yoksa ilk sefer
+    assert hat_saatleri._saat("08:30") == 30600
