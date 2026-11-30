@@ -31,7 +31,10 @@ OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.sy
             "https://lz4.overpass-api.de/api/interpreter")
 UA = "SmartTransit/1.0 (open-source transit planner; one-off rail geometry build)"
 YOL_TURLERI = "subway|tram|light_rail|funicular|train"
-BOSLUK_M = 60.0                                      # ardışık yollar arasında bundan büyük kopukluk yeni çizgi başlatır
+BOSLUK_M = 60.0                                      # uç noktaları bundan uzak yollar birleştirilmez (ayrı çizgi kalır)
+ORTAK_NOKTA_M = 3.0                                  # önce ortak düğüm sayılan (3 m içi) uçlar, sonra BOSLUK_M içindeki kopukluklar birleşir
+# Rota ilişkilerinde hat raylarının dışındaki üyeler (peron, durak, giriş/çıkış): çizgiyi bozar, atlanır
+RAY_DISI_ROLLER = ("platform", "stop", "station", "entry", "exit", "stop_entry", "stop_exit", "alternate", "excursion")
 HAT = re.compile(r"^(M\d{1,2}[AB]?|T\d|F\d|TF\d)$")
 _KY = 111_195.0
 
@@ -56,26 +59,34 @@ def _m(a, b) -> float:
     return math.hypot((a[0] - b[0]) * _KY, (a[1] - b[1]) * _KY * math.cos(math.radians(a[0])))
 
 
-def zincirle(yollar: list[list[tuple[float, float]]], bosluk_m: float = BOSLUK_M) -> list[list[tuple[float, float]]]:
-    """Sıralı yolları (her biri [(enlem, boylam), ...]) uç uca bağlayıp kesintisiz çizgilere çevirir.
+def zincirle(yollar: list[list[tuple[float, float]]], bosluk_m: float = BOSLUK_M, ortak_m: float = ORTAK_NOKTA_M) -> list[list[tuple[float, float]]]:
+    """Yolları (her biri [(enlem, boylam), ...]) uç noktalarına göre kesintisiz çizgilere birleştirir; üye SIRASINDAN bağımsızdır.
 
-    OSM rota ilişkilerinde yollar hat boyunca sıralıdır; her yol, mevcut çizginin ucuna yakın ucundan bağlanacak şekilde gerekirse
-    ters çevrilir. Uç `bosluk_m`'den uzaksa (kopukluk, ayrı kol) yeni çizgi başlar."""
-    sonuc: list[list[tuple[float, float]]] = []
-    for y in yollar:
-        if len(y) < 2:
-            continue
-        if not sonuc:
-            sonuc.append(list(y))
-            continue
-        son = sonuc[-1][-1]
-        d_bas, d_son = _m(son, y[0]), _m(son, y[-1])
-        if min(d_bas, d_son) > bosluk_m:
-            sonuc.append(list(y))
-            continue
-        ekle = y if d_bas <= d_son else y[::-1]
-        sonuc[-1].extend(ekle[1:] if _m(son, ekle[0]) < 1.0 else ekle)
-    return [c for c in sonuc if len(c) >= 2]
+    OSM ilişkilerinde yollar her zaman hat boyunca sıralı değildir. Önce ortak düğüm sayılan (`ortak_m` içi) uçlar, sonra `bosluk_m`
+    içindeki kopukluklar, her adımda en yakın uç çifti önce olmak üzere birleştirilir (gerekirse yol ters çevrilir). Birleşmeyenler
+    ayrı çizgi kalır (kopukluk, ayrı kol). Bir yolun kendi iki ucu birbirine bağlanmaz."""
+    parcalar = [list(y) for y in yollar if len(y) >= 2]
+    for tol in (ortak_m, bosluk_m):
+        while True:
+            en = None
+            for i in range(len(parcalar)):
+                for j in range(i + 1, len(parcalar)):
+                    for ui in (0, -1):
+                        for uj in (0, -1):
+                            d = _m(parcalar[i][ui], parcalar[j][uj])
+                            if d <= tol and (en is None or d < en[0]):
+                                en = (d, i, j, ui, uj)
+            if en is None:
+                break
+            _, i, j, ui, uj = en
+            a, b = parcalar[i], parcalar[j]
+            if ui == 0:
+                a = a[::-1]                    # a'nın SONU bağlanacak uç olsun
+            if uj == -1:
+                b = b[::-1]                    # b'nin BAŞI bağlanacak uç olsun
+            parcalar[i] = a + (b[1:] if _m(a[-1], b[0]) < 1.0 else b)
+            del parcalar[j]
+    return parcalar
 
 
 def geojson_kur(overpass: dict) -> tuple[dict, dict]:
@@ -90,7 +101,8 @@ def geojson_kur(overpass: dict) -> tuple[dict, dict]:
             atlanan.append(f"{etiket.get('ref') or etiket.get('name') or el.get('id')} ({etiket.get('route')})")
             continue
         yollar = [[(round(p["lat"], 5), round(p["lon"], 5)) for p in m["geometry"]]
-                  for m in el.get("members", []) if m.get("type") == "way" and m.get("geometry")]
+                  for m in el.get("members", [])
+                  if m.get("type") == "way" and m.get("geometry") and not (m.get("role") or "").startswith(RAY_DISI_ROLLER)]
         cizgiler = zincirle(yollar)
         for i, c in enumerate(cizgiler):
             km = sum(_m(c[k], c[k + 1]) for k in range(len(c) - 1)) / 1000

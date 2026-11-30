@@ -182,6 +182,18 @@ def indeks_kur(geojson_yolu: str, log=lambda m: None) -> Guzergah:
     return Guzergah(hatlar)
 
 
+# Feed'deki hat adı OSM'de başka adla geçiyorsa: {feed adı: OSM adı}. (M2A/M3A: OSM'de hattın tamamı M2/M3 altında.)
+TAKMA_ADLAR = {"M2A": "M2", "M3A": "M3"}
+
+
+def takma_adlar_ekle(g: Guzergah) -> Guzergah:
+    """Feed'deki hat adlarını OSM çizgilerine bağlar (yoksa ve hedef hat varsa)."""
+    for ad, hedef in TAKMA_ADLAR.items():
+        if ad not in g.hatlar and hedef in g.hatlar:
+            g.hatlar[ad] = g.hatlar[hedef]
+    return g
+
+
 def kaydet(g: Guzergah, yol: str) -> None:
     os.makedirs(os.path.dirname(os.path.abspath(yol)), exist_ok=True)
     gecici = yol + ".tmp"
