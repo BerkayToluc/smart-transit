@@ -132,6 +132,16 @@ T5 = FeedConfig(
     mode_rules=ModeRules(name_modes=((r"^T5$", "tram"),)),
 )
 
+# M4 Tavşantepe - Sabiha Gökçen Havalimanı uzantısı (2022): İBB beslemesindeki M4 Tavşantepe'de bitiyor. Ayrı besleme olarak eklenir, Tavşantepe'de
+# aktarmayla bağlanır (kesintisiz sefer modellenmedi). Bkz. data/m4_uzatma.json, scripts/rayli_olustur.py (#80).
+M4_UZATMA = FeedConfig(
+    feed_id="m4x",
+    name="M4 Tavşantepe - Sabiha Gökçen Havalimanı uzantısı (Metro İstanbul, elle tanımlı)",
+    data_date=date(2026, 11, 30),
+    source_note="Vikipedi M4 (İstanbul Metrosu); uzantı 02.10.2022'de açıldı; saatler doğrulanmadı. Çizelge data/m4_uzatma.json'dan.",
+    mode_rules=ModeRules(name_modes=((r"^M4$", "metro"),)),
+)
+
 # M5 Çekmeköy - Sultanbeyli uzatması: ana hat (Üsküdar - Çekmeköy) İBB beslemesinde; uzatma ayrı besleme olarak eklenir ve Çekmeköy'de
 # aktarmayla bağlanır (kesintisiz sefer modellenmedi). Bkz. data/m5_uzatma.json, scripts/rayli_olustur.py (#80).
 M5_UZATMA = FeedConfig(

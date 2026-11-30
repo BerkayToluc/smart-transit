@@ -76,3 +76,10 @@ def test_gercek_veride_sonuclar_kayitla_uyumlu():
     yeni = altin_kaydet.planla_tum(g, json.load(open(altin_kaydet.CIFTLER, encoding="utf-8")))
     sorunlar = {ad: f for ad in kayit if (f := altin_kaydet.farklar(kayit[ad], yeni.get(ad, [])))}
     assert not sorunlar, json.dumps(sorunlar, ensure_ascii=False, indent=1)
+
+
+def test_varsayilan_hedef_veritabani_varsa_adres_yoksa_none(tmp_path):
+    assert altin_kaydet.varsayilan_hedef(str(tmp_path / "yok.db")) is None
+    var = tmp_path / "gtfs.db"
+    var.write_bytes(b"")
+    assert altin_kaydet.varsayilan_hedef(str(var)) == "sqlite:///gtfs_data/gtfs.db"
