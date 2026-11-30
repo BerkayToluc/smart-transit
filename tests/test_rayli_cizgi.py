@@ -225,3 +225,33 @@ def test_indir_yansilari_sirayla_dener_ve_hepsi_duserse_hata(monkeypatch):
     with pytest.raises(RuntimeError, match="ulaşılamadı"):
         rayli_cizgi.indir(log=lambda m: None, adresler=("https://a",), bekle=bekleme.append)
     assert bekleme == [15, 30]                                    # 3 tur, aralarında artan bekleme
+
+
+def test_rapor_parcali_iliskiyi_ve_en_yakin_uc_mesafesini_yazar():
+    # Marmaray ilişkisi: 500 m kopukluk -> 2 parça; rapor kopukluğu yaklaşık 500 m olarak göstermeli
+    _, rapor = rayli_cizgi.geojson_kur(overpass())
+    satir = [p for p in rapor["parcali"] if p.startswith("Marmaray")]
+    assert len(satir) == 1 and "2 parça" in satir[0]
+    assert 450 <= int(satir[0].split("en yakın iki uç ")[1].split(" m")[0]) <= 550
+    assert not any(p.startswith("M2") for p in rapor["parcali"])                 # tek parça olan hat raporda yok
+
+
+def test_kapsam_basarisiz_kesit_nedenleri(ag, tmp_path):  # noqa: F811
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+    import rayli_kapsam
+    gj, _ = rayli_cizgi.geojson_kur(overpass())
+    p = tmp_path / "r.geojson"
+    p.write_text(json.dumps(gj))
+    rayli = guzergah.indeks_kur(str(p))
+    bas, orta, uzak = nokta(30, 500), nokta(30, 1000), nokta(900, 1000)               # uzak: çizgiden ~900 m
+    assert rayli_kapsam.neden(rayli, "YOK", bas, orta) == "hat adı çizgi dosyasında yok"
+    assert "durak çizgiden uzak" in rayli_kapsam.neden(rayli, "M2", bas, uzak) and "eşik 200 m" in rayli_kapsam.neden(rayli, "M2", bas, uzak)
+    # Marmaray iki ayrı parça (kuzey 5000 m, doğu 0-2000 ve 2500-4000): biri her parçada
+    a, b = nokta(5030, 500), nokta(5030, 3500)
+    assert "ayrı parçalarda" in rayli_kapsam.neden(rayli, "Marmaray", a, b)
+    assert "aynı parçada" in rayli_kapsam.neden(rayli, "M2", orta, bas)                  # ters yön: iniş binişten geride
+    ag.durak("A", 30, 500)
+    ag.durak("B", 30, 1000)
+    ag.sefer("T9", "tram", [("A", "08:10"), ("B", "08:20")], hizmet="hi", gunler=HAFTA_ICI, kimlik="b1")
+    s = rayli_kapsam.kapsam(ag.graf(), rayli)
+    assert s["T9"]["basarisiz"] and s["T9"]["basarisiz"][0][2] == "hat adı çizgi dosyasında yok"
