@@ -1,0 +1,113 @@
+{
+  "besleme": {
+    "id": "m4x",
+    "ad": "M4 Tavşantepe - Sabiha Gökçen Havalimanı uzantısı (Metro İstanbul, elle tanımlı)",
+    "veri_tarihi": "2026-11-29",
+    "kaynak": "Vikipedi https://tr.wikipedia.org/wiki/M4_(İstanbul_Metrosu): Tavşantepe - Sabiha Gökçen Hvl. 2 Ekim 2022, 4 istasyon, 7,4 km; sıklık pikte 5, diğer saatlerde 10 dk (10 dk alındı); süreler hat ortalamasından (33,5 km / 52 dk) mesafeyle ölçeklendi. Ana hat (Kadıköy - Tavşantepe) İBB beslemesinde; bu besleme Tavşantepe'de ona AKTARMAYLA bağlanır (kesintisiz sefer modellenmedi). İlk/son sefer saatleri (06:00-24:00) resmî tarifeden DOĞRULANMADI (dogrulanmadi); yerelde metro.istanbul ile karşılaştırılıp data dosyasında düzeltilmeli."
+  },
+  "kurum": {
+    "id": "metro_istanbul",
+    "ad": "Metro İstanbul",
+    "url": "https://www.metro.istanbul"
+  },
+  "istasyonlar": [
+    {
+      "id": "tavsantepe",
+      "ad": "Tavşantepe",
+      "enlem": 40.88222,
+      "boylam": 29.24889,
+      "ofset_sn": 0
+    },
+    {
+      "id": "fevzi_cakmak_hastane",
+      "ad": "Fevzi Çakmak-Hastane",
+      "enlem": 40.88889,
+      "boylam": 29.2625,
+      "ofset_sn": 130
+    },
+    {
+      "id": "yayalar_seyhli",
+      "ad": "Yayalar-Şeyhli",
+      "enlem": 40.90389,
+      "boylam": 29.27556,
+      "ofset_sn": 320
+    },
+    {
+      "id": "kurtkoy",
+      "ad": "Kurtköy",
+      "enlem": 40.91,
+      "boylam": 29.29667,
+      "ofset_sn": 500
+    },
+    {
+      "id": "sabiha_gokcen_havalimani",
+      "ad": "Sabiha Gökçen Havalimanı",
+      "enlem": 40.90639,
+      "boylam": 29.31139,
+      "ofset_sn": 620
+    }
+  ],
+  "hizmetler": {
+    "her_gun": {
+      "gunler": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "aciklama": "Her gün"
+    }
+  },
+  "hatlar": [
+    {
+      "id": "m4x",
+      "kisa_ad": "M4",
+      "uzun_ad": "Tavşantepe - Sabiha Gökçen Havalimanı (uzantı)"
+    }
+  ],
+  "kaliplar": [
+    {
+      "id": "tavsantepe_sabiha_gokcen_havalimani",
+      "hat": "m4x",
+      "yon": 0,
+      "baslik": "Sabiha Gökçen Havalimanı",
+      "nereden": "tavsantepe",
+      "nereye": "sabiha_gokcen_havalimani",
+      "seferler": [
+        {
+          "hizmet": "her_gun",
+          "araliklar": [
+            {
+              "ilk": "06:00",
+              "son": "23:45",
+              "aralik_dk": 10
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sabiha_gokcen_havalimani_tavsantepe",
+      "hat": "m4x",
+      "yon": 1,
+      "baslik": "Tavşantepe",
+      "nereden": "sabiha_gokcen_havalimani",
+      "nereye": "tavsantepe",
+      "seferler": [
+        {
+          "hizmet": "her_gun",
+          "araliklar": [
+            {
+              "ilk": "06:00",
+              "son": "23:45",
+              "aralik_dk": 10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

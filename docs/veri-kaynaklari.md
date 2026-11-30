@@ -368,12 +368,8 @@ metrobüs hatları dahil). Seyrek duraklı metrobüsü Google Directions'a oturt
 - **M5 uzatması aktarmayla bağlanır:** ana hat (Üsküdar–Çekmeköy) İBB beslemesinde kalır, uzatma ayrı besleme (`m5x`) olarak Çekmeköy'de
   ona yakın durak aktarmasıyla bağlanır. Gerçekte seferler kesintisizdir; planlayıcı bunu bir aktarma sayar (bekleme + aktarma cezası). Kesintisiz modelleme,
   M5'in tamamını tek elle tanımlı hat olarak yazıp İBB'nin M5'ini dışlamayı gerektirir (ayrı karar).
-- **M4 Sabiha Gökçen:** Vikipedi'ye göre Tavşantepe–Sabiha Gökçen Havalimanı **2 Ekim 2022'de açıldı** (Fevzi Çakmak-Hastane, Yayalar-Şeyhli,
-  Kurtköy, Sabiha Gökçen); pikte 5, diğer saatlerde 10 dk, Kadıköy–Sabiha Gökçen 52 dk. İBB beslemesinin M4'ü Sabiha Gökçen'e uzanıyor mu,
-  yerelde doğrulanır (`durak --ad "Sabiha" --modlar metro`); uzanmıyorsa aynı betikle (`M4_UZATMA` listesi) eklenir. Koordinatlar:
-  Tavşantepe 40.88222, 29.24889; Fevzi Çakmak-Hastane 40.88889, 29.26250; Yayalar-Şeyhli 40.90389, 29.27556; Kurtköy 40.91000, 29.29667;
-  Sabiha Gökçen Havalimanı 40.90639, 29.31139.
-- **Yükleme:** `build_gtfs.py hepsi t5 m5x` ve `aktarma` (T5 Eminönü ve Küçükpazar–Haliç, Eyüpsultan Teleferik gibi yakın duraklarla bağlanır).
+- **M4 Sabiha Gökçen uzantısı (`m4x`):** İBB beslemesindeki M4 Tavşantepe'de bitiyor (yerel `rayli_kapsam` çıktısı: M4 ilk-son durağı Kadıköy ↔ Tavşantepe; Sabiha Gökçen'e `SG-1` otobüsü + M4 çıkıyordu, 81 dk). Vikipedi'ye göre Tavşantepe–Sabiha Gökçen Havalimanı 2 Ekim 2022'de açıldı (Fevzi Çakmak-Hastane, Yayalar-Şeyhli, Kurtköy, Sabiha Gökçen); `data/m4_uzatma.json` (`scripts/rayli_olustur.py`) T5 ve M5 uzatması gibi elle tanımlı besleme olarak eklenir, Tavşantepe'de aktarmayla bağlanır (kesintisiz sefer modellenmedi). Sıklık 10 dk, süreler hat ortalamasından (33,5 km / 52 dk); ilk/son sefer saatleri doğrulanmadı.
+- **Yükleme:** `build_gtfs.py hepsi t5 m5x m4x` ve `aktarma` (T5 Eminönü ve Küçükpazar–Haliç, Eyüpsultan Teleferik gibi yakın duraklarla bağlanır).
 
 
 ## Raylı hat çizgileri (OpenStreetMap), #15

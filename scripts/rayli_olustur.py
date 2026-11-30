@@ -45,6 +45,14 @@ M5_UZATMA = [
     ("hasanpasa", "Hasanpaşa", 40.96861, 29.25472),
     ("sultanbeyli", "Sultanbeyli", 40.96611, 29.27250),
 ]
+# M4: İBB beslemesindeki M4 Tavşantepe'de bitiyor; Tavşantepe - Sabiha Gökçen Havalimanı uzantısı (2 Ekim 2022) yok. Tavşantepe bağlantı durağı.
+M4_UZATMA = [
+    ("tavsantepe", "Tavşantepe", 40.88222, 29.24889),
+    ("fevzi_cakmak_hastane", "Fevzi Çakmak-Hastane", 40.88889, 29.26250),
+    ("yayalar_seyhli", "Yayalar-Şeyhli", 40.90389, 29.27556),
+    ("kurtkoy", "Kurtköy", 40.91000, 29.29667),
+    ("sabiha_gokcen_havalimani", "Sabiha Gökçen Havalimanı", 40.90639, 29.31139),
+]
 
 
 def _km(a, b):
@@ -105,7 +113,14 @@ def uret():
                    f"AKTARMAYLA bağlanır (kesintisiz sefer modellenmedi). {UYARI}"},
         KURUM, {"id": "m5x", "kisa_ad": "M5", "uzun_ad": "Çekmeköy - Sultanbeyli (uzatma)"},
         M5_UZATMA, ofsetler(M5_UZATMA, saniye_km=50 * 60 / 36.3, en_az_sn=90), "06:00", "23:45", 6, ("Çekmeköy", "Sultanbeyli"))
-    return {"t5.json": t5, "m5_uzatma.json": m5}
+    m4 = tanim(
+        {"id": "m4x", "ad": "M4 Tavşantepe - Sabiha Gökçen Havalimanı uzantısı (Metro İstanbul, elle tanımlı)", "veri_tarihi": VERI_TARIHI,
+         "kaynak": f"Vikipedi {KAYNAK_TR}M4_(İstanbul_Metrosu): Tavşantepe - Sabiha Gökçen Hvl. 2 Ekim 2022, 4 istasyon, 7,4 km; sıklık pikte 5, "
+                   f"diğer saatlerde 10 dk (10 dk alındı); süreler hat ortalamasından (33,5 km / 52 dk) mesafeyle ölçeklendi. Ana hat (Kadıköy - Tavşantepe) "
+                   f"İBB beslemesinde; bu besleme Tavşantepe'de ona AKTARMAYLA bağlanır (kesintisiz sefer modellenmedi). {UYARI}"},
+        KURUM, {"id": "m4x", "kisa_ad": "M4", "uzun_ad": "Tavşantepe - Sabiha Gökçen Havalimanı (uzantı)"},
+        M4_UZATMA, ofsetler(M4_UZATMA, saniye_km=52 * 60 / 33.5, en_az_sn=90), "06:00", "23:45", 10, ("Tavşantepe", "Sabiha Gökçen Havalimanı"))
+    return {"t5.json": t5, "m5_uzatma.json": m5, "m4_uzatma.json": m4}
 
 
 if __name__ == "__main__":

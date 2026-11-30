@@ -3,9 +3,12 @@
 Algoritma ya da veri değiştirdikten SONRA sonuçlar bilinçli olarak değiştiyse yeniden kaydedin. `tests/test_altin_rotalar.py` (yerelde,
 gerçek veriyle) yeni sonucu kayıtla karşılaştırır: en hızlı seçeneğin süresi ±%15 içinde, kayıttaki en iyi hat dizisi hâlâ ilk 5 seçenekte.
 
-Kullanım (proje kökünden; önce `python scripts/build_gtfs.py rota ...` ile gtfs_data/graf.pkl oluşmuş olmalı):
-    python scripts/altin_kaydet.py
+Kullanım (proje kökünden):
+    python scripts/altin_kaydet.py                                   # gtfs_data/gtfs.db varsa graf onunla GÜNCEL tutulur (eskiyse yeniden kurulur)
+    python scripts/altin_kaydet.py --hedef sqlite:///gtfs_data/gtfs.db
+Veritabanı yoksa yalnızca gtfs_data/graf.pkl okunur (eski olabilir: yeni besleme yükledikten sonra grafı yenilemeyi unutmayın).
 """
+import argparse
 import json
 import os
 import sys
@@ -15,6 +18,7 @@ sys.path.insert(0, KOK)
 CIFTLER = os.path.join(KOK, "tests", "altin", "ciftler.json")
 ORNEK = os.path.join(KOK, "tests", "altin", "ornek.json")
 GRAF = os.path.join(KOK, "gtfs_data", "graf.pkl")
+GTFS_DB = os.path.join(KOK, "gtfs_data", "gtfs.db")
 TOLERANS = 0.15
 EN_COK = 5
 
@@ -49,9 +53,26 @@ def planla_tum(g, tanim: dict) -> dict:
     return sonuc
 
 
-def main() -> int:
+def varsayilan_hedef(db_yolu: str = GTFS_DB):
+    """Yerel GTFS veritabanı varsa adresi (proje kökünden göreli, diğer komutlarla aynı biçim), yoksa None."""
+    return "sqlite:///gtfs_data/gtfs.db" if os.path.exists(db_yolu) else None
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--hedef", help="GTFS veritabanı adresi (örn. sqlite:///gtfs_data/gtfs.db); yoksa gtfs_data/gtfs.db varsa o kullanılır")
+    a = ap.parse_args(argv)
+    hedef = a.hedef or varsayilan_hedef()
+    if hedef:
+        os.environ["DATABASE_URL"] = hedef                  # app.db içe aktarılmadan ÖNCE (build_gtfs.py ile aynı)
     from app.routing import graph
-    g = graph.oku(GRAF)
+    if hedef:
+        from app.db import SessionLocal
+        with SessionLocal() as oturum:
+            g = graph.yukle(oturum, GRAF, log=lambda m: print("  " + m))        # önbellek eskiyse yeniden kurulur
+    else:
+        g = graph.oku(GRAF)
+        print("Uyarı: veritabanı yok; graf.pkl olduğu gibi okunuyor (eski olabilir).")
     if g is None:
         print(f"{GRAF} okunamadı; önce `python scripts/build_gtfs.py rota --nereden 40.99,29.02 --nereye 41.04,28.98 ...` ile grafı oluşturun.")
         return 1
