@@ -27,10 +27,12 @@ from typing import Optional
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CIKTI = os.path.join(KOK, "data", "rayli_cizgiler.geojson")
 SINIR = (40.75, 28.3, 41.5, 29.9)                    # güney, batı, kuzey, doğu: İstanbul
-OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
-            "https://lz4.overpass-api.de/api/interpreter")
+OVERPASS = ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+            "https://lz4.overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter")
+ZAMAN_ASIMI_SN = 90                                  # sunucu başına bekleme; takılırsa sıradaki yansıya geçilir
+HAM_YOLU = os.path.join(KOK, "gtfs_data", "overpass_rayli.json")      # ham yanıt (git'te yok): `--girdi` ile tekrar indirmeden üretilir
 UA = "SmartTransit/1.0 (open-source transit planner; one-off rail geometry build)"
-YOL_TURLERI = "subway|tram|light_rail|funicular|train"
+YOL_TURLERI = "subway|tram|light_rail|funicular"
 BOSLUK_M = 60.0                                      # uç noktaları bundan uzak yollar birleştirilmez (ayrı çizgi kalır)
 ORTAK_NOKTA_M = 3.0                                  # önce ortak düğüm sayılan (3 m içi) uçlar, sonra BOSLUK_M içindeki kopukluklar birleşir
 # Rota ilişkilerinde hat raylarının dışındaki üyeler (peron, durak, giriş/çıkış): çizgiyi bozar, atlanır
@@ -41,7 +43,9 @@ _KY = 111_195.0
 
 def sorgu() -> str:
     s, w, n, e = SINIR
-    return (f'[out:json][timeout:180];relation["route"~"^({YOL_TURLERI})$"]({s},{w},{n},{e});out geom;')
+    # Şehir içi raylı türler + yalnızca adında Marmaray geçen trenler (YHT/bölgesel trenlerin geometrisi büyük ve kullanılmıyor)
+    return (f'[out:json][timeout:120];(relation["route"~"^({YOL_TURLERI})$"]({s},{w},{n},{e});'
+            f'relation["route"="train"]["name"~"Marmaray",i]({s},{w},{n},{e}););out geom;')
 
 
 def hat_adi(etiket: dict) -> Optional[str]:
@@ -115,21 +119,27 @@ def geojson_kur(overpass: dict) -> tuple[dict, dict]:
     return {"type": "FeatureCollection", "features": ozellikler}, {"hatlar": rapor, "atlanan": sorted(set(atlanan))}
 
 
-def indir(log=print) -> dict:
+def indir(log=print, adresler=OVERPASS, zaman_asimi=ZAMAN_ASIMI_SN, bekle=time.sleep) -> dict:
+    """Overpass yansılarını sırayla dener (sunucu başına `zaman_asimi` sn); hepsi başarısızsa bekleyip 3 tur tekrarlar."""
     veri = urllib.parse.urlencode({"data": sorgu()}).encode()
     son = None
     for tur in range(3):
-        for adres in OVERPASS:
+        for adres in adresler:
+            t0 = time.time()
             try:
-                log(f"  Overpass: {adres}")
+                log(f"  Overpass: {adres} (en çok {zaman_asimi} sn)")
                 istek = urllib.request.Request(adres, data=veri, headers={"User-Agent": UA})
-                with urllib.request.urlopen(istek, timeout=240) as y:
-                    return json.loads(y.read().decode())
-            except Exception as e:  # noqa: BLE001  (sunucu yoğun olabilir: sıradaki yansıya geç)
+                with urllib.request.urlopen(istek, timeout=zaman_asimi) as y:
+                    ham = json.loads(y.read().decode())
+                log(f"  alındı ({time.time() - t0:.0f} sn, {len(ham.get('elements', []))} ilişki)")
+                return ham
+            except Exception as e:  # noqa: BLE001  (sunucu yoğun ya da takılı olabilir: sıradaki yansıya geç)
                 son = e
-                log(f"  başarısız: {e}")
-        time.sleep(15 * (tur + 1))
-    raise RuntimeError(f"Overpass'e ulaşılamadı: {son}")
+                log(f"  başarısız ({time.time() - t0:.0f} sn): {type(e).__name__}: {e}")
+        if tur < 2:
+            log(f"  tüm sunucular başarısız; {15 * (tur + 1)} sn sonra tekrar ({tur + 2}/3)")
+            bekle(15 * (tur + 1))
+    raise RuntimeError(f"Overpass'e ulaşılamadı: {son}. Birkaç dakika sonra yeniden deneyin.")
 
 
 def main(argv=None) -> int:
@@ -142,11 +152,17 @@ def main(argv=None) -> int:
         with open(a.girdi, encoding="utf-8") as f:
             ham = json.load(f)
     else:
-        print("== OSM raylı hat ilişkileri indiriliyor")
-        ham = indir()
-        if a.kaydet:
-            with open(a.kaydet, "w", encoding="utf-8") as f:
+        print("== OSM raylı hat ilişkileri indiriliyor (Ctrl+C ile durdurabilirsiniz; ham yanıt saklanır)")
+        try:
+            ham = indir()
+        except (RuntimeError, KeyboardInterrupt) as e:
+            print("İndirme tamamlanamadı:", e if isinstance(e, RuntimeError) else "kullanıcı durdurdu")
+            return 1
+        for yol in {a.kaydet or HAM_YOLU}:
+            os.makedirs(os.path.dirname(os.path.abspath(yol)), exist_ok=True)
+            with open(yol, "w", encoding="utf-8") as f:
                 json.dump(ham, f)
+            print(f"  ham yanıt saklandı: {yol} (yeniden indirmeden: --girdi {yol})")
     gj, rapor = geojson_kur(ham)
     if not gj["features"]:
         print("Hiç çizgi üretilemedi (Overpass yanıtı boş olabilir).")
