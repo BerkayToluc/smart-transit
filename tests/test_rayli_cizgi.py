@@ -189,3 +189,39 @@ def test_servis_rayli_oku_takma_adlari_uygular_ve_dosya_yoksa_none(tmp_path, mon
     (tmp_path / "bozuk.geojson").write_text("{bozuk")
     monkeypatch.setattr(servis, "RAYLI_YOLU", str(tmp_path / "bozuk.geojson"))
     assert servis._rayli_oku() is None                                          # bozuk dosya sunucuyu düşürmez
+
+
+def test_sorgu_yalnizca_sehir_ici_rayli_ve_marmaray_ister():
+    s = rayli_cizgi.sorgu()
+    assert "subway|tram|light_rail|funicular" in s and "Marmaray" in s
+    assert '"train"]' in s and "|train" not in s                  # tüm trenler değil, yalnızca adı Marmaray olanlar
+    assert "out geom" in s
+
+
+def test_indir_yansilari_sirayla_dener_ve_hepsi_duserse_hata(monkeypatch):
+    cagrilar = []
+
+    class Yanit:
+        def __init__(self, veri): self.veri = veri
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return json.dumps(self.veri).encode()
+
+    def urlopen(istek, timeout):
+        cagrilar.append((istek.full_url, timeout))
+        if len(cagrilar) < 3:
+            raise OSError("502")
+        return Yanit({"elements": [{"type": "relation"}]})
+
+    monkeypatch.setattr(rayli_cizgi.urllib.request, "urlopen", urlopen)
+    ham = rayli_cizgi.indir(log=lambda m: None, adresler=("https://a", "https://b", "https://c"), zaman_asimi=7, bekle=lambda s: None)
+    assert ham["elements"] and [c[0] for c in cagrilar] == ["https://a", "https://b", "https://c"] and {c[1] for c in cagrilar} == {7}
+
+    def hep_dus(istek, timeout):
+        raise OSError("timeout")
+
+    monkeypatch.setattr(rayli_cizgi.urllib.request, "urlopen", hep_dus)
+    bekleme = []
+    with pytest.raises(RuntimeError, match="ulaşılamadı"):
+        rayli_cizgi.indir(log=lambda m: None, adresler=("https://a",), bekle=bekleme.append)
+    assert bekleme == [15, 30]                                    # 3 tur, aralarında artan bekleme
