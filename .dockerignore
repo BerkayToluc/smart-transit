@@ -1,0 +1,16 @@
+.git
+.github
+frontend
+node_modules
+venv
+env
+__pycache__
+*.pyc
+tests
+docs
+scripts
+.env
+*.csv
+gtfs_data/*
+!gtfs_data/graf.pkl
+!gtfs_data/guzergah.pkl

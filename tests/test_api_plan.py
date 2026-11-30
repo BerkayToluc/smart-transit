@@ -190,3 +190,29 @@ def test_gtfs_veritabani_ayri_adresten_okunur(ag, monkeypatch, tmp_path):  # noq
     monkeypatch.setenv("GTFS_DATABASE_URL", "sqlite:////yok/yok/yok.db")
     servis.yukle()
     assert servis.durum()["hazir"] is False and servis.durum()["hata"]
+
+
+def test_konteyner_modu_grafi_yalnizca_onbellekten_okur(tmp_path, monkeypatch, ag):  # noqa: F811
+    """Yayın modu (ROTA_GRAF_SADECE_ONBELLEK=1): GTFS veritabanına hiç bağlanılmaz; graf.pkl okunur, yoksa hata durumda görünür."""
+    from app.routing import graph
+    ag.durak("A", 0, 0)
+    ag.durak("B", 1000, 0)
+    ag.sefer("L1", "bus", [("A", "08:10"), ("B", "08:20")], kimlik="a1")
+    yol = str(tmp_path / "graf.pkl")
+    graph.kaydet(ag.graf(), yol)
+    monkeypatch.setattr(servis, "ONBELLEK_YOLU", yol)
+    monkeypatch.setenv("ROTA_GRAF_SADECE_ONBELLEK", "1")
+    monkeypatch.setattr(graph, "yukle", lambda *a, **k: (_ for _ in ()).throw(AssertionError("veritabanından yükleme denendi")))
+    try:
+        servis.graf_ayarla(None)
+        servis.yukle()
+        d = servis.durum()
+        assert d["hazir"] and d["hata"] is None and d["durak"] == ag.graf().durak_sayisi
+        # önbellek yoksa: API ayakta kalır, hata durumda görünür
+        servis.graf_ayarla(None)
+        monkeypatch.setattr(servis, "ONBELLEK_YOLU", str(tmp_path / "yok.pkl"))
+        servis.yukle()
+        d = servis.durum()
+        assert not d["hazir"] and "önbelleği okunamadı" in d["hata"]
+    finally:
+        servis.graf_ayarla(None)

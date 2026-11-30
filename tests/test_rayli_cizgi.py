@@ -120,3 +120,22 @@ def test_raylı_olmayan_bacak_raylı_cizgi_kullanmaz(client, ag, tmp_path, mod):
     finally:
         servis.rayli_ayarla(None)
         servis.graf_ayarla(None)
+
+
+def test_kapsam_araci_basari_ve_hat_adi_uyusmazligi(ag, tmp_path):  # noqa: F811
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+    import rayli_kapsam
+    gj, _ = rayli_cizgi.geojson_kur(overpass())
+    p = tmp_path / "r.geojson"
+    p.write_text(json.dumps(gj))
+    rayli = guzergah.indeks_kur(str(p))
+    ag.durak("A", 30, 500)
+    ag.durak("B", 30, 1000)
+    ag.durak("C", 30, 4500)
+    ag.sefer("M2", "metro", [("A", "08:10"), ("B", "08:15"), ("C", "08:20")], hizmet="hi", gunler=HAFTA_ICI, kimlik="a1")
+    ag.sefer("T9", "tram", [("A", "08:10"), ("C", "08:20")], hizmet="hi", gunler=HAFTA_ICI, kimlik="b1")       # çizgi dosyasında yok
+    ag.sefer("34", "bus", [("A", "08:10"), ("C", "08:20")], hizmet="hi", gunler=HAFTA_ICI, kimlik="c1")       # otobüs sayılmaz
+    s = rayli_kapsam.kapsam(ag.graf(), rayli)
+    assert set(s) == {"M2", "T9"}
+    assert s["M2"]["kesit"] == 3 and s["M2"]["basarili"] == 3 and not s["M2"]["cizgi_yok"]
+    assert s["T9"]["cizgi_yok"] and s["T9"]["basarili"] == 0

@@ -80,21 +80,27 @@ def durum() -> dict:
 
 def yukle() -> None:
     """Grafı (önbellekten ya da veritabanından) kurar; hata olursa durumda saklar."""
-    from sqlalchemy import create_engine
-    from sqlalchemy.orm import sessionmaker
-
-    from app.db import SessionLocal, normalize_database_url
     from app.routing import graph
     with _kilit:
         if _durum["yukleniyor"]:
             return
         _durum["yukleniyor"], _durum["hata"] = True, None
     try:
-        # GTFS verisi (rota) canlı takip veritabanından (Neon) ayrı olabilir: tam İETT verisi 500+ MB'dır.
-        gtfs_url = os.getenv("GTFS_DATABASE_URL")
-        oturum_fabrikasi = sessionmaker(bind=create_engine(normalize_database_url(gtfs_url))) if gtfs_url else SessionLocal
-        with oturum_fabrikasi() as oturum:
-            g = graph.yukle(oturum, ONBELLEK_YOLU)
+        if os.getenv("ROTA_GRAF_SADECE_ONBELLEK") == "1":
+            # Yayın (konteyner) modu: GTFS veritabanı yok; graf yalnızca hazır önbellekten (gtfs_data/graf.pkl) okunur.
+            g = graph.oku(ONBELLEK_YOLU)
+            if g is None:
+                raise RuntimeError(f"graf önbelleği okunamadı ya da sürümü uyuşmuyor: {ONBELLEK_YOLU}")
+        else:
+            from sqlalchemy import create_engine
+            from sqlalchemy.orm import sessionmaker
+
+            from app.db import SessionLocal, normalize_database_url
+            # GTFS verisi (rota) canlı takip veritabanından (Neon) ayrı olabilir: tam İETT verisi 500+ MB'dır.
+            gtfs_url = os.getenv("GTFS_DATABASE_URL")
+            oturum_fabrikasi = sessionmaker(bind=create_engine(normalize_database_url(gtfs_url))) if gtfs_url else SessionLocal
+            with oturum_fabrikasi() as oturum:
+                g = graph.yukle(oturum, ONBELLEK_YOLU)
         from app.routing import guzergah as guz_modul
         guz = guz_modul.oku(GUZERGAH_YOLU)     # yoksa None: resmî çizgisiz de çalışır
         rayli = _rayli_oku()
