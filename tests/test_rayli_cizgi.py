@@ -139,3 +139,53 @@ def test_kapsam_araci_basari_ve_hat_adi_uyusmazligi(ag, tmp_path):  # noqa: F811
     assert set(s) == {"M2", "T9"}
     assert s["M2"]["kesit"] == 3 and s["M2"]["basarili"] == 3 and not s["M2"]["cizgi_yok"]
     assert s["T9"]["cizgi_yok"] and s["T9"]["basarili"] == 0
+
+
+def test_zincirleme_uye_sirasindan_bagimsiz():
+    # ardışık yollar (0-1000, 1000-2000, 2000-3000, 3000-4000) KARIŞIK sırada ve bazıları ters
+    ham = [[(0, 0), (1000, 0)], [(3000, 0), (4000, 0)], [(2000, 0), (1000, 0)], [(2000, 0), (3000, 0)]]
+    yollar = [[nokta(k, d) for d, k in y] for y in ham]
+    z = rayli_cizgi.zincirle(yollar)
+    assert len(z) == 1 and len(z[0]) == 5
+    doguda = [p[1] for p in z[0]]
+    assert doguda == sorted(doguda) or doguda == sorted(doguda, reverse=True)           # tek yönde, geri dönüşsüz
+
+
+def test_zincirleme_en_yakin_uc_once_ve_uzak_kol_ayri():
+    # B'nin başı A'nın sonuna 2 m, C'nin başına 40 m: ortak düğüm (A-B) önce birleşir; C 40 m kopuklukla sonra bağlanır; D 500 m uzakta ayrı kalır
+    a, b = [nokta(0, 0), nokta(0, 1000)], [nokta(0, 1002), nokta(0, 2000)]
+    c, d = [nokta(0, 2040), nokta(0, 3000)], [nokta(0, 3500), nokta(0, 4000)]
+    z = rayli_cizgi.zincirle([a, b, c, d])
+    assert len(z) == 2 and sorted(len(x) for x in z) == [2, 6]
+
+
+def test_peron_ve_durak_uyeleri_cizgiyi_bozmaz():
+    rel = {"type": "relation", "id": 21, "tags": {"route": "subway", "ref": "M7"},
+           "members": [dict(yol((0, 0), (1000, 0)), role=""), dict(yol((3000, 300), (3100, 300)), role="platform"),
+                       dict(yol((1000, 0), (2000, 0)), role="forward"), dict(yol((2000, 40), (2000, 80)), role="stop_entry_only")]}
+    gj, rapor = rayli_cizgi.geojson_kur({"elements": [rel]})
+    assert len(gj["features"]) == 1 and len(gj["features"][0]["geometry"]["coordinates"]) == 3        # peron/durak yolları atlandı
+    assert rapor["hatlar"]["M7"][1] == pytest.approx(2.0, abs=0.05)
+
+
+def test_takma_adlar_m2a_m3a(tmp_path):
+    gj, _ = rayli_cizgi.geojson_kur(overpass())
+    p = tmp_path / "r.geojson"
+    p.write_text(json.dumps(gj))
+    guz = guzergah.takma_adlar_ekle(guzergah.indeks_kur(str(p)))
+    assert "M2A" in guz.hatlar and guz.hatlar["M2A"] is guz.hatlar["M2"] and "M3A" not in guz.hatlar        # M3 yoksa eklenmez
+    assert guz.dilimle("M2A", nokta(20, 1000), nokta(20, 4500)) is not None
+
+
+def test_servis_rayli_oku_takma_adlari_uygular_ve_dosya_yoksa_none(tmp_path, monkeypatch):
+    gj, _ = rayli_cizgi.geojson_kur(overpass())
+    p = tmp_path / "r.geojson"
+    p.write_text(json.dumps(gj))
+    monkeypatch.setattr(servis, "RAYLI_YOLU", str(p))
+    guz = servis._rayli_oku()
+    assert guz is not None and "M2A" in guz.hatlar and "M2" in guz.hatlar
+    monkeypatch.setattr(servis, "RAYLI_YOLU", str(tmp_path / "yok.geojson"))
+    assert servis._rayli_oku() is None
+    (tmp_path / "bozuk.geojson").write_text("{bozuk")
+    monkeypatch.setattr(servis, "RAYLI_YOLU", str(tmp_path / "bozuk.geojson"))
+    assert servis._rayli_oku() is None                                          # bozuk dosya sunucuyu düşürmez

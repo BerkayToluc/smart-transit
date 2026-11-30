@@ -47,7 +47,7 @@ def main() -> int:
     if not os.path.exists(rayli_yol):
         print("data/rayli_cizgiler.geojson yok: önce python scripts/rayli_cizgi.py")
         return 1
-    rayli = guzergah.indeks_kur(rayli_yol)
+    rayli = guzergah.takma_adlar_ekle(guzergah.indeks_kur(rayli_yol))
     sonuc = kapsam(g, rayli)
     print(f"{'hat':10s} {'mod':9s} {'örüntü':>7s} {'kesit':>6s} {'çizgiyle':>9s}  not")
     for hat, s in sorted(sonuc.items()):
