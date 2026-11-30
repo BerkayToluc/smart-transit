@@ -253,49 +253,49 @@
     "aktarma": 1
    }
   ],
-  "Beylikdüzü -> Zincirlikuyu (metrobüs)": [
+  "Beylikdüzü metrobüs durağı -> Zincirlikuyu (34BZ)": [
    {
     "hatlar": [
-     "BM7",
-     "145",
-     "76D",
+     "145T",
+     "93M",
      "34BZ"
     ],
-    "sure": 7000,
-    "aktarma": 3
-   },
-   {
-    "hatlar": [
-     "BM7",
-     "34BZ"
-    ],
-    "sure": 8200,
-    "aktarma": 1
-   },
-   {
-    "hatlar": [
-     "BM7",
-     "76G",
-     "34BZ"
-    ],
-    "sure": 7780,
+    "sure": 3179,
     "aktarma": 2
-   },
-   {
-    "hatlar": [
-     "BM6",
-     "34G"
-    ],
-    "sure": 8707,
-    "aktarma": 1
    },
    {
     "hatlar": [
      "145T",
      "41AT"
     ],
-    "sure": 10572,
+    "sure": 3732,
     "aktarma": 1
+   },
+   {
+    "hatlar": [
+     "145T",
+     "89C",
+     "97M",
+     "34BZ"
+    ],
+    "sure": 2879,
+    "aktarma": 3
+   },
+   {
+    "hatlar": [
+     "145T",
+     "41ST",
+     "34BZ"
+    ],
+    "sure": 3419,
+    "aktarma": 2
+   },
+   {
+    "hatlar": [
+     "34BZ"
+    ],
+    "sure": 5219,
+    "aktarma": 0
    }
   ],
   "Eminönü -> Alibeyköy (T5)": [
