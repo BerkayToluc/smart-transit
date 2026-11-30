@@ -46,7 +46,9 @@ from app.utils import mesafe_hesapla_km  # noqa: F401
 async def lifespan(_app: FastAPI):
     Base.metadata.create_all(bind=engine)
     print("Mükemmel! Veritabanı bağlandı ve tablolar oluşturuldu.")
-    if os.getenv("ROTA_GRAF_ARKA_PLAN", "1") != "0":
+    if os.getenv("ROTA_GRAF_BEKLE") == "1":
+        servis.yukle()                      # konteyner (Cloud Run): graf yüklenmeden istek alınmaz; arka plan iş parçacığı CPU kısıtında aç kalır
+    elif os.getenv("ROTA_GRAF_ARKA_PLAN", "1") != "0":
         servis.arka_planda_yukle()          # rota grafı: önbellekten/veritabanından, API'yi bekletmeden
     yield
 
