@@ -129,7 +129,10 @@ def _iso(gun0: datetime, sn: int) -> str:
     return (gun0 + timedelta(seconds=int(sn))).isoformat()
 
 
-def _etap(g, e, o, d, gun0: datetime, guz=None) -> dict:
+RAYLI_MODLAR = ("metro", "tram", "rail", "funicular")
+
+
+def _etap(g, e, o, d, gun0: datetime, guz=None, rayli=None) -> dict:
     def yer(i, nokta, sn):
         if i < 0:
             return {"name": nokta.name or ("Başlangıç" if nokta is o else "Varış"), "lat": nokta.lat, "lng": nokta.lng,
@@ -145,8 +148,9 @@ def _etap(g, e, o, d, gun0: datetime, guz=None) -> dict:
     p = g.paternler[e.patern]
     cizgi = [[g.durak_lat[p.duraklar[k]], g.durak_lon[p.duraklar[k]]] for k in range(e.bas_sira, e.bit_sira + 1)]
     geometri = "durak"
-    if guz is not None and e.mod in ("bus", "metrobus"):
-        kesit = guz.dilimle(g.hat_kisa[e.hat], (bas["lat"], bas["lng"]), (bit["lat"], bit["lng"]))
+    kaynak = guz if e.mod in ("bus", "metrobus") else rayli if e.mod in RAYLI_MODLAR else None
+    if kaynak is not None:
+        kesit = kaynak.dilimle(g.hat_kisa[e.hat], (bas["lat"], bas["lng"]), (bit["lat"], bit["lng"]))
         if kesit:
             cizgi, geometri = [[la, lo] for la, lo in kesit], "resmi"
     return {"type": "transit", "mode": e.mod, "route_short_name": g.hat_kisa[e.hat] or None,
@@ -251,10 +255,10 @@ def _plan_hesapla(istek: PlanIstegi):
         elif istek.arrive_by is None and not g.yakin_duraklar(d_.lat, d_.lng, istek.max_walk_m):
             neden, mesaj = "varista_durak_yok", f"Varış noktasının {istek.max_walk_m} m çevresinde durak yok."
         return {"itineraries": [], "neden": neden, "mesaj": mesaj}
-    guz = servis.guzergah_al()
+    guz, rayli = servis.guzergah_al(), servis.rayli_al()
     cikti = []
     for s in secenekler:
-        etaplar = [_etap(g, e, o, d_, gun0, guz) for e in s.etaplar]
+        etaplar = [_etap(g, e, o, d_, gun0, guz, rayli) for e in s.etaplar]
         cikti.append({"departure_time": _iso(gun0, s.kalkis), "arrival_time": _iso(gun0, s.varis),
                       "total_duration": s.sure, "transfers": s.aktarma, "walk_distance": round(s.yuruyus_m, 1),
                       "legs": etaplar})

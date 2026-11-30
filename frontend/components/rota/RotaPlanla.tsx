@@ -270,6 +270,8 @@ export default function RotaPlanla() {
   const gercekSecili = gercekYurume.anahtar === yolculukAnahtari ? gercekYurume.veri : undefined;
   const sonucVar = !!sonuc && sonuc.itineraries.length > 0;
   const canliVar = !!sonuc && sonuc.itineraries.some((y) => y.live);
+  // Raylı hat çizgileri OpenStreetMap'ten (ODbL): resmî çizgiyle çizilen raylı bacak varsa atıf gösterilir
+  const osmAtfi = !!yolculuk && yolculuk.legs.some((e) => e.type === "transit" && e.geometry === "resmi" && e.mode !== "bus" && e.mode !== "metrobus");
 
   return (
     <>
@@ -486,6 +488,7 @@ export default function RotaPlanla() {
               </div>
             )}
           </section>
+          {osmAtfi && <p className="mt-4 px-5 text-[11px] text-murekkep-3">{t.harita.osmAtif}</p>}
         </div>
       </Cekmece>
     </>

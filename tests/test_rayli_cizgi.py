@@ -1,0 +1,122 @@
+"""Raylı hat çizgileri (#15): OSM yanıtından GeoJSON, yolların zincirlenmesi, hat adı eşleme, API'de `geometry: resmi`."""
+import json
+import os
+import sys
+
+import pytest
+
+from app.routing import guzergah, servis
+from tests.test_api_plan import PAZARTESI
+from tests.test_guzergah import LAT0, nokta
+from tests.test_routing import HAFTA_ICI, ag  # noqa: F401
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+import rayli_cizgi  # noqa: E402
+
+
+def yol(*noktalar):
+    """Overpass `out geom` biçiminde bir way üyesi: (doğu m, kuzey m) noktaları."""
+    return {"type": "way", "geometry": [{"lat": nokta(k, d)[0], "lon": nokta(k, d)[1]} for d, k in noktalar]}
+
+
+def overpass():
+    # M2: üç yol; ikincisi TERS yönde kayıtlı; viraj tepeleri (2000,800) ve (3000,800)
+    m2 = {"type": "relation", "id": 11, "tags": {"route": "subway", "ref": "M2", "name": "M2: Yenikapı - Hacıosman"},
+          "members": [yol((0, 0), (1000, 0), (2000, 800)), yol((4000, 0), (3000, 800), (2000, 800)), yol((4000, 0), (5000, 0))]}
+    # Marmaray: ref yok, adından tanınır; ikinci yol 500 m ötede (kopukluk) -> ikinci çizgi
+    marmaray = {"type": "relation", "id": 12, "tags": {"route": "train", "name": "Marmaray: Halkalı - Gebze"},
+                "members": [yol((0, 5000), (2000, 5000)), yol((2500, 5000), (4000, 5000))]}
+    yht = {"type": "relation", "id": 13, "tags": {"route": "train", "ref": "YHT-1", "name": "Ankara YHT"}, "members": [yol((0, 0), (9000, 0))]}
+    sef = {"type": "relation", "id": 14, "tags": {"route": "tram", "ref": "T1"}, "members": [{"type": "node"}, {"type": "way"}]}   # geometrisiz üyeler atlanır
+    return {"elements": [m2, marmaray, yht, sef, {"type": "node", "id": 1}]}
+
+
+def test_hat_adi_eslemesi():
+    assert rayli_cizgi.hat_adi({"ref": "M 2"}) == "M2"
+    assert rayli_cizgi.hat_adi({"ref": "m1b"}) == "M1B"
+    assert rayli_cizgi.hat_adi({"ref": "TF1"}) == "TF1"
+    assert rayli_cizgi.hat_adi({"name": "Marmaray: Halkalı - Gebze"}) == "Marmaray"
+    assert rayli_cizgi.hat_adi({"ref": "YHT-1", "name": "Ankara YHT"}) is None
+    assert rayli_cizgi.hat_adi({"ref": "B1"}) is None and rayli_cizgi.hat_adi({}) is None
+
+
+def test_zincirleme_ters_yolu_cevirir_ve_kopuklukta_boler():
+    gj, rapor = rayli_cizgi.geojson_kur(overpass())
+    m2 = [f for f in gj["features"] if f["properties"]["HAT_KODU"] == "M2"]
+    assert len(m2) == 1                                                       # üç yol tek kesintisiz çizgi
+    lo = [c[0] for c in m2[0]["geometry"]["coordinates"]]
+    assert lo == sorted(lo)                                                   # ters yazılmış ikinci yol çevrildi: doğuya doğru sıralı
+    assert len(m2[0]["geometry"]["coordinates"]) == 3 + 2 + 1                 # birleşim noktaları iki kez eklenmez: 3 + (3-1) + (2-1) = 6
+    marm = [f for f in gj["features"] if f["properties"]["HAT_KODU"] == "Marmaray"]
+    assert len(marm) == 2                                                     # 500 m kopukluk: iki çizgi
+    assert rapor["hatlar"]["Marmaray"][0] == 2 and rapor["hatlar"]["M2"][1] == pytest.approx(5.6, abs=0.2)
+    assert any("YHT-1" in a for a in rapor["atlanan"])                        # tanınmayan ilişki raporlanır
+    assert "T1" not in rapor["hatlar"]                                        # geometrisiz ilişki çizgi üretmez
+
+
+def test_cikti_otobus_dizinleyicisiyle_okunur_ve_virajı_izler(tmp_path):
+    gj, _ = rayli_cizgi.geojson_kur(overpass())
+    p = tmp_path / "r.geojson"
+    p.write_text(json.dumps(gj))
+    guz = guzergah.indeks_kur(str(p))
+    assert set(guz.hatlar) == {"M2", "Marmaray"}
+    kes = guz.dilimle("M2", nokta(20, 1000), nokta(20, 4500))
+    assert kes is not None and max((la - LAT0) * 111_195.0 for la, lo in kes) > 700        # düz çizgi değil, viraj izlenir
+
+
+def test_main_dosya_yazar_ve_bos_yanitta_hata(tmp_path, capsys):
+    girdi, cikti = tmp_path / "o.json", tmp_path / "c.geojson"
+    girdi.write_text(json.dumps(overpass()))
+    assert rayli_cizgi.main(["--girdi", str(girdi), "--cikti", str(cikti)]) == 0
+    assert json.loads(cikti.read_text())["features"] and "M2" in capsys.readouterr().out
+    girdi.write_text(json.dumps({"elements": []}))
+    assert rayli_cizgi.main(["--girdi", str(girdi), "--cikti", str(cikti)]) == 1
+
+
+def test_api_metro_bacagi_resmi_cizgi_kullanir(client, ag, tmp_path):  # noqa: F811
+    gj, _ = rayli_cizgi.geojson_kur(overpass())
+    p = tmp_path / "r.geojson"
+    p.write_text(json.dumps(gj))
+    rayli = guzergah.indeks_kur(str(p))
+    ag.durak("A", 30, 1000)
+    ag.durak("B", 30, 4000)
+    ag.sefer("M2", "metro", [("A", "08:10"), ("B", "08:20")], hizmet="hi", gunler=HAFTA_ICI, kimlik="a1")
+    servis.graf_ayarla(ag.graf())
+    try:
+        body = {"origin": {"lat": nokta(30, 900)[0], "lng": nokta(30, 900)[1]}, "dest": {"lat": nokta(30, 4100)[0], "lng": nokta(30, 4100)[1]},
+                "depart_at": f"{PAZARTESI}T08:00:00+03:00"}
+
+        def bacak():
+            return [e for e in client.post("/api/plan", json=body).json()["itineraries"][0]["legs"] if e["type"] == "transit"][0]
+
+        servis.rayli_ayarla(None)
+        assert bacak()["geometry"] == "durak" and len(bacak()["polyline"]) == 2          # çizgi dosyası yokken eski davranış
+        servis.rayli_ayarla(rayli)
+        b = bacak()
+        assert b["geometry"] == "resmi" and len(b["polyline"]) > 2
+        assert max((la - LAT0) * 111_195.0 for la, lo in b["polyline"]) > 700
+        assert client.get("/api/plan/durum").json()["rayli_hat"] == 2
+    finally:
+        servis.rayli_ayarla(None)
+        servis.graf_ayarla(None)
+
+
+@pytest.mark.parametrize("mod", ["bus", "ferry"])
+def test_raylı_olmayan_bacak_raylı_cizgi_kullanmaz(client, ag, tmp_path, mod):  # noqa: F811
+    """Aynı hat adı otobüs ya da vapurda da olsa raylı çizgi yalnızca raylı modlarda uygulanır (hat adı çakışması)."""
+    gj, _ = rayli_cizgi.geojson_kur(overpass())
+    p = tmp_path / "r.geojson"
+    p.write_text(json.dumps(gj))
+    ag.durak("A", 30, 1000)
+    ag.durak("B", 30, 4000)
+    ag.sefer("M2", mod, [("A", "08:10"), ("B", "08:20")], hizmet="hi", gunler=HAFTA_ICI, kimlik="a1")
+    servis.graf_ayarla(ag.graf())
+    servis.rayli_ayarla(guzergah.indeks_kur(str(p)))
+    try:
+        body = {"origin": {"lat": nokta(30, 900)[0], "lng": nokta(30, 900)[1]}, "dest": {"lat": nokta(30, 4100)[0], "lng": nokta(30, 4100)[1]},
+                "depart_at": f"{PAZARTESI}T08:00:00+03:00"}
+        b = [e for e in client.post("/api/plan", json=body).json()["itineraries"][0]["legs"] if e["type"] == "transit"][0]
+        assert b["geometry"] == "durak"
+    finally:
+        servis.rayli_ayarla(None)
+        servis.graf_ayarla(None)

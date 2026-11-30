@@ -36,8 +36,8 @@ kabul kriterlerini genişletir; kod yazmadan önce **Açık sorular** (özellikl
 
 **Daha sonra: kapsam ve olgunluk**
 8. #28 Hizmet uyarıları ([spec](spec-28-hizmet-uyarilari.md)): veri kaynağı belirsiz.
-9. #25 Erişilebilir rota ([spec](spec-25-erisilebilir-rota.md)): veri kaynağı belirsiz.
-10. #26 İstanbulkart ücret ([spec](spec-26-ucret.md)): güncel tarife verisi gerekir.
+9. ~~#25 Erişilebilir rota~~ ([spec](spec-25-erisilebilir-rota.md)): kapsam dışı, kapatıldı (güvenilir veri yok, sürekli değişir).
+10. ~~#26 İstanbulkart ücret~~ ([spec](spec-26-ucret.md)): kapsam dışı, kapatıldı (sürekli güncelleme gerektirir).
 11. #21 i18n tr/en ([spec](spec-21-i18n.md)).
 12. #15 Raylı/vapur geometrisi ([spec](spec-15-gecerlilik-geometri.md)).
 13. #31 Docker compose ([spec](spec-31-docker.md)): yayına çıkış kararına bağlı (açık soru A2).

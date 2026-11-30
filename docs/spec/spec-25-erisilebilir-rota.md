@@ -1,5 +1,7 @@
 # Spec #25: Erişilebilir rota filtresi (asansör / tekerlekli sandalye)
 
+> **Kapsam dışı (kapatıldı, 30.11.2026):** asansör/merdiven verisi hiçbir kaynakta yok ve sürekli değişir; hatalı "erişilebilir" bilgisi zararlıdır. Yalnızca kayıt için saklanıyor.
+
 ## Problem
 Tekerlekli sandalye kullanan, bebek arabalı ya da hareket kısıtlı yolcular için asansörsüz istasyon veya merdivenli aktarma rotayı kullanılamaz kılar.
 Bugün rota bu bilgiyi hiç bilmiyor.

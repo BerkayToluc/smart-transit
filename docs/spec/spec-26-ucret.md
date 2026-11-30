@@ -1,5 +1,7 @@
 # Spec #26: İstanbulkart ücret ve aktarma indirimi hesabı
 
+> **Kapsam dışı (kapatıldı, 30.11.2026):** ücret bilgisi sürekli tarife güncellemesi gerektirir; kartlarda ücret gösterilmeyecek. Yalnızca kayıt için saklanıyor.
+
 ## Problem
 Yolcular rotanın kaça mal olacağını bilmek ister; İstanbulkart aktarma indirimi hesabı karmaşıktır (mod ve zaman penceresi). Google/Moovit ücret gösterir, bizde yok.
 

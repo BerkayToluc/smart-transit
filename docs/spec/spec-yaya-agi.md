@@ -1,5 +1,7 @@
 # Spec: planlayıcı gerçek yaya yol ağını kullansın (OpenStreetMap)
 
+> **Ertelendi (kapatıldı, 30.11.2026):** deneme projesi için kazanç, maliyetine (veri, sunucu belleği, bakım) değmiyor; taslak ileride gerekirse kullanılmak üzere saklanıyor.
+
 > Issue gövdesi olarak hazırlandı; GitHub erişimi geçici kesildiği için önce buraya yazıldı.
 
 ## Amaç

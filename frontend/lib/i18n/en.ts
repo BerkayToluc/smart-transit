@@ -222,6 +222,7 @@ export const en: Mesajlar = {
       "Google Maps could not be loaded or the key was rejected. The route steps appear in the list on the left; you can type latitude and longitude to search for places.",
     baslangic: "Start",
     varis: "Destination",
+    osmAtif: "Rail line shapes © OpenStreetMap contributors (ODbL).",
     arac: (hat: string, kapi: string, dk: number | null) => `${hat}, vehicle ${kapi}${dk != null ? `, ${dk} min` : ""}`,
   },
   hata: {
