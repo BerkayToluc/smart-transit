@@ -32,7 +32,7 @@ BASARI_SN = 300                      # başarılı yanıt önbellek süresi
 HATA_SN = 60                         # başarısızlıktan sonra yeniden deneme aralığı
 BAYAT_SN = 3600                      # bundan eski veri hiç kullanılmaz
 EN_COK_SEFER_DUYURUSU = 5            # bir etapta gösterilecek eşleşmeyen sefer iptali sayısı
-SEFER_DESENI = re.compile(r"^\s*(?P<durak>.+?)\s+(?:dan|den|tan|ten)\s+saat\s+(?P<saat>\d{1,2}:\d{2})\s+de\s+hareket", re.IGNORECASE)
+SEFER_DESENI = re.compile(r"^\s*(?:(?P<durak>.+?)\s+)?(?:dan|den|tan|ten)\s+saat\s+(?P<saat>\d{1,2}:\d{2})\s+de\s+hareket", re.IGNORECASE)
 KAYIT_DESENI = re.compile(r"(\d{1,2}:\d{2})")
 
 _kilit = threading.Lock()
@@ -87,7 +87,7 @@ def duzenle(ham: list) -> Dict[str, List[dict]]:
         e = {"kind": "trip" if sefer else "line", "message": mesaj, "recorded_at": _kayit_saati(str(d.get("GUNCELLEME_SAATI", ""))),
              "stop": None, "time": None}
         if sefer and (m := SEFER_DESENI.match(mesaj)):
-            e["stop"], e["time"] = m.group("durak").strip(), m.group("saat").rjust(5, "0")
+            e["stop"], e["time"] = (m.group("durak") or "").strip() or None, m.group("saat").rjust(5, "0")   # İETT bazen durak adını boş bırakır
         sonuc.setdefault(kod, []).append(e)
     return sonuc
 
@@ -141,27 +141,30 @@ def _saat_sn(saat: str) -> int:
 
 
 def etap_icin(hat_kodu: Optional[str], ilk_durak_adi: str, ilk_durak_saat_sn: int) -> List[dict]:
-    """Bir etap için gösterilecek duyurular: hattın tüm güzergah duyuruları + bu seferin iptali (eşleşirse `trip_match`) + eşleşmeyen sefer iptalleri (en çok 5).
+    """Bir etap için gösterilecek duyurular: hattın tüm güzergah duyuruları + bu seferin iptali (eşleşirse `trip_match`) + AYNI uçtan (ilk durak) kalkan diğer seferlerin iptalleri (bu seferin saatine en yakın 5).
 
     Eşleşme: duyurudaki durak adı, etabın seferinin İLK durağıyla (Türkçe karakter/büyük harf duyarsız, önek) ve kalkış saati ±1 dk."""
     liste = hat_duyurulari(hat_kodu)
     if not liste:
         return []
     ilk = ascii_katla(ilk_durak_adi)
-    cikti, sefer = [], []
+    cikti, eslesen, digerleri = [], [], []
     for d in liste:
         e = dict(d, trip_match=False)
-        if d["kind"] == "trip":
-            if d["stop"] and d["time"]:
-                durak = ascii_katla(d["stop"])
-                if (ilk.startswith(durak) or durak.startswith(ilk)) and abs(_saat_sn(d["time"]) - ilk_durak_saat_sn) <= 60:
-                    e["trip_match"] = True
-            sefer.append(e)
-        else:
+        if d["kind"] != "trip":
             cikti.append(e)
-    eslesen = [e for e in sefer if e["trip_match"]]
-    digerleri = [e for e in sefer if not e["trip_match"]][:EN_COK_SEFER_DUYURUSU]
-    return eslesen + cikti + digerleri
+        elif d["stop"] and d["time"]:
+            durak = ascii_katla(d["stop"])
+            if not (ilk.startswith(durak) or durak.startswith(ilk)):
+                continue                                           # başka uçtan (ters yön) kalkan sefer: bu etabı ilgilendirmez
+            if abs(_saat_sn(d["time"]) - ilk_durak_saat_sn) <= 60:
+                e["trip_match"] = True
+                eslesen.append(e)
+            else:
+                digerleri.append(e)
+        # durağı/saati ayrıştırılamayan sefer duyurusu yön ve saat bilinmediğinden etapta gösterilmez
+    digerleri.sort(key=lambda e: abs(_saat_sn(e["time"]) - ilk_durak_saat_sn))
+    return eslesen + cikti + digerleri[:EN_COK_SEFER_DUYURUSU]
 
 
 def durum() -> dict:
