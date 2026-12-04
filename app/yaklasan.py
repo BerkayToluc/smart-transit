@@ -14,6 +14,7 @@ from app.live import (
     ETKIN_HIZ_MAX_KMH, ETKIN_HIZ_MIN_KMH, GECTI_TOLERANS_KM, MAKS_MAKUL_HIZ_KMH, ROTADAN_MAKS_SAPMA_KM,
     VARSAYILAN_HIZ_KMH, _gecmis_al, _gecmis_yaz, _otobus_rota_konumu, _rota_kumulatif_mesafe, iett_durum,
 )
+from app import tatil
 from app.routing import servis
 from app.routing.graph import Graf
 from app.routing.raptor import _sonraki
@@ -143,7 +144,7 @@ def hat_araclari(g: Graf, hat: str, bilgi: dict, simdi: datetime) -> dict:
             yaklasan.append({"kapi_no": kapi, "dakika": dakika, "mesafe_km": round(kalan, 2), "hiz_kmh": round(hiz, 1),
                              "yon": a.get("yon", ""), "enlem": lat, "boylam": lon})
     yaklasan.sort(key=lambda x: x["dakika"])
-    gun = simdi.weekday()
+    gun = tatil.servis_gunu(simdi)
     simdi_sn = simdi.hour * 3600 + simdi.minute * 60 + simdi.second
     return {
         "hat": hat, "mod": p.mod, "yon": g.durak_ad[p.duraklar[-1]], "sure_dk": _sure_dk(p, sira_a, bilgi["b"]),

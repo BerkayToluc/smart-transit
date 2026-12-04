@@ -6,6 +6,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from app import tatil
 from app.routing import servis
 
 router = APIRouter()
@@ -50,10 +51,17 @@ def _iett() -> dict:
     return {"durum": "ok" if son["ok"] else "erisilemiyor", "saniye_once": round(time.monotonic() - son["an"], 1)}
 
 
+def _tatil_takvimi() -> dict:
+    """Resmî tatil takvimi bugünün yılını kapsıyor mu (kapsamıyorsa tatiller sessizce yok sayılır: data/tatiller.json güncellenmeli)."""
+    yillar = tatil.yil_kapsami()
+    bugun = time.gmtime().tm_year
+    return {"durum": "ok" if bugun in yillar else "eski", "yillar": list(yillar)}
+
+
 @router.get("/health")
 def health():
     """Bileşen bazlı durum. Veritabanı yoksa 503; rota grafı yüklenirken ya da İETT erişilemiyorken 200 + `degraded`."""
-    bilesenler = {"veritabani": _veritabani(), "rota_grafi": _rota_grafi(), "iett": _iett()}
+    bilesenler = {"veritabani": _veritabani(), "rota_grafi": _rota_grafi(), "iett": _iett(), "tatil_takvimi": _tatil_takvimi()}
     toplam = sum(plan_onbellek.values())
     bilesenler["plan_onbellegi"] = {**plan_onbellek, "isabet_orani": round(plan_onbellek["isabet"] / toplam, 3) if toplam else None}
     if bilesenler["veritabani"]["durum"] != "ok":
