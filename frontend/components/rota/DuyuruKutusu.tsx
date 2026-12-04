@@ -42,7 +42,16 @@ export default function DuyuruKutusu({ duyurular }: { duyurular: Duyuru[] }) {
             <p className="mt-0.5 break-words">{d.message}</p>
           </li>
         ))}
-        {g.digerSefer.length > 0 && <li className="text-[12px] opacity-90">{t.duyuru.digerSeferler(g.digerSefer.length)}</li>}
+        {g.digerSefer.length > 0 && (
+          <li className="text-[12px] opacity-90">
+            <p>{t.duyuru.digerSeferler(g.digerSefer.length)}</p>
+            <ul className="m-0 mt-1 list-none space-y-0.5 p-0">
+              {g.digerSefer.map((d, i) => (
+                <li key={`d${i}`} className="break-words">{d.time && d.stop ? t.duyuru.digerSeferSatir(d.time, d.stop) : d.message}</li>
+              ))}
+            </ul>
+          </li>
+        )}
       </ul>
       <p className="mt-2 text-[11px] opacity-70">{t.duyuru.kaynak}</p>
     </details>
