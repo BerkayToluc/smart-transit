@@ -35,7 +35,7 @@ def test_dosya_gecerli_ve_kitapcik_bilgileri(tanim):
         "KDK-EMN", "USK-EMN", "KDK-BSK", "KDK-BSK-GECE", "KDK-KBT", "KDK-ORT", "ORT-KDK",
         "KBT-ADA", "ADA-BSK", "MLT-ADA", "BST-ADA-RING", "BST-KBT", "BYK-SDF",
         "RMK-EMN", "ORT-BSK-EMN", "KCK-BSK-KBT", "KCK-IST", "USK-ASY", "ASY-AHS-KCK-RING", "AKV-RKV-SRY", "AKV-USK",
-        "USK-HLC", "BSK-HLC", "CGK-KZG-BSK-KBT", "KDK-HLC", "CGK-IST-RING", "BEB-EMR", "IST-CUB", "BOGAZ"}
+        "USK-HLC", "BSK-HLC", "CGK-KZG-BSK-KBT", "KDK-HLC", "CGK-IST-RING", "BEB-EMR", "IST-CUB", "BOGAZ", "TZL-BYA"}
 
 
 def _sefer_say(tanim, hat, hizmet=None):
@@ -253,11 +253,11 @@ def test_dogrula_binis_yok_dizide_olmali(tanim):
 def test_gtfs_uret_ve_yukle(tanim, tmp_path, oturum):
     sayim = vapur.gtfs_uret(tanim, str(tmp_path))
     toplam = sum(len(g["saatler"]) for g in tanim["seferler"])
-    assert sayim["trips"] == toplam == 1148 and sayim["routes"] == 29
+    assert sayim["trips"] == toplam == 1150 and sayim["routes"] == 30
     with open(tmp_path / "routes.csv", encoding="utf-8") as f:
         assert {r["route_type"] for r in csv.DictReader(f)} == {"4"}
     ozet = loader.load_feed(oturum, str(tmp_path), VAPUR)
-    assert ozet["trip"] == 1148 and ozet["frequency"] == 0
+    assert ozet["trip"] == 1150 and ozet["frequency"] == 0
     modlar = {r.mode for r in oturum.scalars(select(GtfsRoute).where(GtfsRoute.feed_id == "vapur"))}
     assert modlar == {"ferry"}
     # gece seferi 24:00'ı aşar
@@ -278,4 +278,36 @@ def test_besleme_kayitli_ve_ibb_vapurlari_yuklenmez():
 
 def test_manuel_uret_dosyalari_yazar(tmp_path):
     sayim = build.manuel_uret("vapur", str(tmp_path), log=lambda m: None)
-    assert sayim["trips"] == 1148 and (tmp_path / "stop_times.csv").exists()
+    assert sayim["trips"] == 1150 and (tmp_path / "stop_times.csv").exists()
+
+
+def test_tuzla_pendik_buyukada_hafta_sonu_ve_tatil_seferleri(tanim):
+    """#47: kitapçık s.18: yalnız Cumartesi/Pazar/resmî tatil; Tuzla 10:35 -> Pendik 11:30 -> Büyükada 12:15, Büyükada 18:20 -> Pendik 19:05 -> Tuzla 20:00."""
+    gidis = list(_grup(tanim, "tzl_pnd_bya", yon=0))
+    donus = list(_grup(tanim, "tzl_pnd_bya", yon=1))
+    assert len(gidis) == len(donus) == 1 and gidis[0]["hizmet"] == donus[0]["hizmet"] == "hafta_sonu"
+    assert gidis[0]["duraklar"] == ["tuzla", "pendik", "buyukada"] and gidis[0]["saatler"] == ["10:35 11:30 12:15"]
+    assert donus[0]["duraklar"] == ["buyukada", "pendik", "tuzla"] and donus[0]["saatler"] == ["18:20 19:05 20:00"]
+    assert tanim["hizmetler"]["hafta_sonu"]["gunler"] == [0, 0, 0, 0, 0, 1, 1]               # Cumartesi + Pazar (resmî tatil: Pazar tarifesi, app/tatil.py)
+    isk = {i["id"]: i for i in tanim["iskeleler"]}
+    assert (isk["pendik"]["enlem"], isk["pendik"]["boylam"]) == (40.875068, 29.2345641)         # Google Haritalar: Pendik İDO İskelesi
+    assert (isk["tuzla"]["enlem"], isk["tuzla"]["boylam"]) == (40.846719, 29.2910152)           # Google Haritalar: Tuzla İskelesi
+    # iskeleler birbirinden makul uzaklıkta (Tuzla-Pendik ~4,3 km, Pendik-Büyükada ~9 km) ve süreler hıza uygun (deniz ~15 km/sa'ten yavaş değil)
+    from app.routing.graph import mesafe_m
+    d1 = mesafe_m(isk["tuzla"]["enlem"], isk["tuzla"]["boylam"], isk["pendik"]["enlem"], isk["pendik"]["boylam"]) / 1000
+    d2 = mesafe_m(isk["pendik"]["enlem"], isk["pendik"]["boylam"], isk["buyukada"]["enlem"], isk["buyukada"]["boylam"]) / 1000
+    assert 3.5 < d1 < 6 and 7 < d2 < 12 and d1 / (55 / 60) < 15 and d2 / (45 / 60) < 20
+
+
+def test_tuzla_pendik_buyukada_rotalanabilir(tanim, tmp_path, oturum):
+    """GTFS üretilip yüklenince hafta sonu günü bir Pendik -> Büyükada vapur bacağı bulunur; hafta içi bulunmaz."""
+    from app.routing import graph, plan
+    vapur.gtfs_uret(tanim, str(tmp_path))
+    loader.load_feed(oturum, str(tmp_path), VAPUR)
+    g = graph.kur(oturum)
+    pendik, buyukada = (40.875068, 29.2345641), (40.874929, 29.128295)
+    cumartesi = plan.planla(g, pendik, buyukada, 5, 10 * 3600 + 30 * 60, izinli_modlar=["ferry"], max_aktarma=0)
+    assert cumartesi and [g.hat_kisa[e.hat] for e in cumartesi[0].etaplar if e.tip == "arac"] == ["TZL-BYA"]
+    assert plan.saat_metni(cumartesi[0].varis) in ("12:15", "12:16", "12:17")             # Pendik 11:30 kalkış, Büyükada 12:15 varış
+    assert plan.planla(g, pendik, buyukada, 1, 10 * 3600 + 30 * 60, izinli_modlar=["ferry"], max_aktarma=0) == []   # Salı: hat yok
+    assert plan.planla(g, buyukada, pendik, 5, 17 * 3600, izinli_modlar=["ferry"], max_aktarma=0)                   # Büyükada 18:20 -> Pendik 19:05

@@ -1,5 +1,7 @@
 # Spec #47: Vapur Tuzla–Pendik–Büyükada (İDO) ve resmî tatil takvimi
 
+> **Durum (04.12.2026):** P0 uygulandı: Tuzla–Pendik–Büyükada (`TZL-BYA`, hafta sonu/tatil; iskele koordinatları Google Haritalar pin konumları) ve resmî tatil takvimi (`app/tatil.py`: hafta içi tatil → Pazar tarifesi, `/health` yıl kapsamı). Yapılmayanlar: Küçüksu–İstinye (20 dk), Üsküdar–Aşiyan (30 dk), İstinye–Çubuklu (15 dk) varsayılan sürelerinin doğrulanması ve Kadıköy Eski/Yeni iskelelerinin ayrılması (veri yok / düşük değer); `data/tatiller.json` dinî bayram tarihlerinin resmî karar ile doğrulanması.
+
 ## Problem
 Vapur verisi Şehir Hatları kitapçığından (29 hat, 42 iskele) üretildi; Tuzla–Pendik–Büyükada hatları ve turistik turlar dışarıda. Ayrıca takvim yalnızca hafta günü
 bitmaskesine dayanır: bayram/resmî tatil günlerinde tarife (pazar tarifesi) uygulanmaz, o günlerde planlar yanlış olur.

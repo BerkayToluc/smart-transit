@@ -3,7 +3,7 @@
   "id": "vapur",
   "ad": "Şehir Hatları vapurları (resmi kış tarifesi, elle tanımlı)",
   "veri_tarihi": "2026-09-07",
-  "kaynak": "Şehir Hatları 2026-2027 Kış Tarifesi kitapçığı (7 Eylül 2026 - 27 Haziran 2027). Saatler kitapçıktan; iskele konumları Şehir Hatları iskeleleri KML dosyasından; yolculuk süreleri yaklaşıktır."
+  "kaynak": "Şehir Hatları 2026-2027 Kış Tarifesi kitapçığı (7 Eylül 2026 - 27 Haziran 2027). Saatler kitapçıktan; iskele konumları Şehir Hatları iskeleleri KML dosyasından (Pendik ve Tuzla: Google Haritalar'daki 'Pendik İDO İskelesi' ve 'Tuzla İskelesi' pin konumları, 04.12.2026; Pendik İBB GTFS'indeki Pendik durağıyla ~40 m uyumlu); yolculuk süreleri yaklaşıktır."
  },
  "kurum": {
   "id": "sehir_hatlari",
@@ -262,6 +262,18 @@
    "ad": "İstinye (araba vapuru)",
    "enlem": 41.113376,
    "boylam": 29.05679
+  },
+  {
+   "id": "pendik",
+   "ad": "Pendik",
+   "enlem": 40.875068,
+   "boylam": 29.2345641
+  },
+  {
+   "id": "tuzla",
+   "ad": "Tuzla",
+   "enlem": 40.846719,
+   "boylam": 29.2910152
   }
  ],
  "hizmetler": {
@@ -495,6 +507,11 @@
    "id": "bogaz",
    "kisa_ad": "BOGAZ",
    "uzun_ad": "Boğaz Hattı (Eminönü/Kabataş - Sarıyer - Beykoz, Boğaz iskeleleri)"
+  },
+  {
+   "id": "tzl_pnd_bya",
+   "kisa_ad": "TZL-BYA",
+   "uzun_ad": "Tuzla - Pendik - Büyükada"
   }
  ],
  "seferler": [
@@ -4258,6 +4275,32 @@
    ],
    "saatler": [
     "07:20 07:45 08:10 08:25"
+   ]
+  },
+  {
+   "hat": "tzl_pnd_bya",
+   "hizmet": "hafta_sonu",
+   "yon": 0,
+   "duraklar": [
+    "tuzla",
+    "pendik",
+    "buyukada"
+   ],
+   "saatler": [
+    "10:35 11:30 12:15"
+   ]
+  },
+  {
+   "hat": "tzl_pnd_bya",
+   "hizmet": "hafta_sonu",
+   "yon": 1,
+   "duraklar": [
+    "buyukada",
+    "pendik",
+    "tuzla"
+   ],
+   "saatler": [
+    "18:20 19:05 20:00"
    ]
   }
  ]

@@ -269,8 +269,13 @@ notu: 00:30-05:30 arası iki kat ücret (planlayıcıda ücret hesabı #26).
   iskeleleri, `*_arabali` kayıtları). Her iskelenin kalkışları ayrı sefer sayıldı; **süreler varsayım:** Küçüksu–İstinye
   20, Üsküdar–Aşiyan 30, İstinye–Çubuklu 15 dk. Küçüksu–Beşiktaş–Kabataş'ın dört seferi elle eşleştirildi (08:35 Küçüksu seferinin
   Beşiktaş 09:00 / Kabataş 09:05 varışları varsayım).
-- **Kapsam dışı:** Uzun/Kısa Boğaz Turu (sayfa 35, turistik; planlamaya girmez) ve Tuzla–Pendik–Büyükada (İDO iskeleleri,
-  doğrulanmış koordinat yok; ayrı iş). Turyol/Dentur/İDO kitapçıkta yok ve kapsam dışı.
+- **Tuzla–Pendik–Büyükada (kitapçık s.18, #47):** `TZL-BYA`, yalnız `hafta_sonu` hizmeti (Cumartesi, Pazar ve resmî tatil): Tuzla 10:35 → Pendik 11:30 → Büyükada 12:15;
+  Büyükada 18:20 → Pendik 19:05 → Tuzla 20:00. Tuzla ve Pendik iskeleleri İDO iskeleleri (Şehir Hatları KML'sinde yok): koordinatlar **Google Haritalar'daki
+  "Pendik İDO İskelesi" (40.875068, 29.2345641) ve "Tuzla İskelesi" (40.846719, 29.2910152) pin konumları (04.12.2026)**; Pendik, İBB GTFS'indeki `Pendik` durağına ~40 m. Büyükada,
+  mevcut Şehir Hatları iskelesi. Pendik iskelesi Marmaray Pendik istasyonuna ~0,6 km: farklı beslemelerin istasyon türü durakları arası aktarma (≤900 m) ile bağlanır.
+- **Resmî tatiller (#47):** kitapçıktaki "Pazar ve resmî tatil" hizmetleri tatil günlerinde çalışsın diye planlayıcı hafta içi resmî tatilde Pazar tarifesini uygular (`app/tatil.py`,
+  `data/tatiller.json`); bkz. aşağıdaki "Resmî tatil takvimi". Cumartesiye denk gelen tatil Cumartesi tarifesinde kalır.
+- **Kapsam dışı:** Uzun/Kısa Boğaz Turu (sayfa 35, turistik; planlamaya girmez). Turyol/Dentur/İDO kitapçıkta yok ve kapsam dışı.
 
 ### Kapsam
 Kitapçığın tüm düzenli hatları: Kadıköy/Üsküdar/Karaköy/Eminönü/Beşiktaş/Kabataş/Ortaköy (s.4-9), Adalar ve Bostancı
@@ -389,3 +394,11 @@ metrobüs hatları dahil). Seyrek duraklı metrobüsü Google Directions'a oturt
 - **Kapsam ölçümü:** `python scripts/rayli_kapsam.py` her raylı örüntü için (ilk→son, ilk→orta, orta→son) çizgi dosyasının kesit verip vermediğini ve hat adı uyuşmazlığını hat bazında listeler. Parçalı çizgiler (T4, T5, M4, M5, T6 gibi çok parçalı çıkanlar) ve adı uyuşmayan hatlar burada görünür; bunlar haritada eski düz çizgiye düşer (güvenli). Başarısız her kesit için nedeni yazar: durak çizgiden uzak (200 m eşiği), iki durak ayrı parçalarda (çizgi kopuk) ya da yön/uzunluk reddi. `rayli_cizgi.py` ayrıca birleşemeyen ilişkileri ve parçalar arası en yakın uç mesafesini raporlar (gerçek kopukluk mu, eşik mi görmek için).
 - **Bilinen eksik:** M3A'nın üç durağı (İkitelli Sanayi, Ziya Gökalp Mah., Olimpiyat) feed'de OSM M3 çizgisinden 1–2,5 km uzak (veri uyuşmazlığı); bu kesitler düz çizgi kalır. Yerel ölçüm: kapsam %93 (110/118), M3A ve M11 tam hat dışında hepsi %100.
 - **Vapur çizgileri (P1)** bu iş kapsamında değil: iskeleler arası deniz çizgisi için OSM `route=ferry` ilişkileri güvenilir değil; düz çizgi kalır.
+
+## Resmî tatil takvimi (#47)
+- `data/tatiller.json`: yıl bazlı resmî tatil günleri (şu an 2026 ve 2027), kaynak ve doğrulama notu dosyanın içinde. Sabit tatiller 2429 sayılı kanundan; Ramazan Bayramı 2026-03-20 ve 2027-03-09
+  (tr.wikipedia.org "Ramazan Bayramı"), Kurban Bayramı 2026-05-27 ve 2027-05-16 (Hicri takvim dönüşümü, 10 Zilhicce; aynı yöntem Ramazan 2026/2027 ve Kurban 2026'yı doğru verdi).
+  **Dinî bayram tarihleri Diyanet takvimi/Cumhurbaşkanlığı kararı kesinleşince doğrulanmalı**; idari izin ve köprü günleri (9 günlük tatil kararları) ve arife (yarım gün) dahil değil.
+- **Uygulama:** `app/tatil.py` `servis_gunu(tarih)`: hafta içi (Pzt-Cuma) bir resmî tatil 6 (Pazar) döner; Cumartesi tatili Cumartesi, Pazar Pazar kalır. Planlayıcı (`/api/plan`, kalkışa ve varışa göre), durak sayfası ve
+  "yaklaşan" bunu kullanır; yani tatil günlerinde İETT, Metro, Marmaray, vapur dahil tüm tarifeler Pazar tarifesine döner.
+- **Yıllık bakım:** yeni yılın tatilleri `tatiller.json`'a eklenmezse o yıl tatiller sessizce yok sayılır; `/health` `tatil_takvimi` bugünün yılı kapsam dışıysa `eski` der (Aralık'ta bir sonraki yılı ekleyin).
