@@ -20,16 +20,14 @@ export function grupla(alerts: Duyuru[] | undefined): DuyuruGruplari {
   return g;
 }
 
-/** Bir yolculuk için rozet: seviye (en kötüsü) ve gösterilecek duyuru sayısı (eşleşen iptal + hat duyuruları; başka seferler sayıya girmez). */
+/** Bir yolculuk için rozet: seviye (en kötüsü) ve gösterilecek duyuru sayısı (eşleşen iptal + hat duyuruları). Yalnızca başka seferlerin iptali varsa rozet yok (kullanıcıyı ilgilendirmez; ayrıntı adım adım kutusunda). */
 export function yolculukDuyurusu(y: Yolculuk): { seviye: DuyuruSeviyesi | null; sayi: number } {
   let iptal = false;
   let sayi = 0;
-  let herhangi = false;
   for (const e of y.legs) {
     const g = grupla(e.alerts);
     if (g.eslesen.length) iptal = true;
     sayi += g.eslesen.length + g.hat.length;
-    if (g.eslesen.length || g.hat.length || g.digerSefer.length) herhangi = true;
   }
-  return { seviye: iptal ? "iptal" : herhangi ? "duyuru" : null, sayi };
+  return { seviye: iptal ? "iptal" : sayi > 0 ? "duyuru" : null, sayi };
 }
