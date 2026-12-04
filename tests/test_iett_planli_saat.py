@@ -69,11 +69,11 @@ def test_parametresiz_islem_zarfi_ve_duyurular_ozeti():
     z = ips.zarf("GetDuyurular_json")
     assert '<GetDuyurular_json xmlns="http://tempuri.org/"></GetDuyurular_json>' in z
     import iett_duyurular as dy
-    veri = [{"HAT": "145T", "TIP": "Günlük", "GUNCELLEME_SAATI": "2026-12-04 08:00:00", "MESAJ": "x" * 300},
-            {"HAT": "34", "TIP": "Sefere Ait", "GUNCELLEME_SAATI": "2026-12-04 09:00:00", "MESAJ": "kısa"},
-            {"HAT": "145T", "TIP": "Günlük", "GUNCELLEME_SAATI": "2026-12-04 10:00:00", "MESAJ": "y"}]
+    veri = [{"HATKODU": "145T", "HAT": "BEYLIKDUZU - GUMUSSUYU", "TIP": "Günlük", "GUNCELLEME_SAATI": "Kayit Saati: 08:00", "MESAJ": "x" * 300},
+            {"HATKODU": "34", "HAT": "X", "TIP": "Sefer", "GUNCELLEME_SAATI": "Kayit Saati: 09:00", "MESAJ": "kısa"},
+            {"HATKODU": "145T", "HAT": "BEYLIKDUZU - GUMUSSUYU", "TIP": "Günlük", "GUNCELLEME_SAATI": "Kayit Saati: 10:00", "MESAJ": "y"}]
     o = dy.ozet(veri)
-    assert o.startswith("3 duyuru; alanlar: HAT, TIP, GUNCELLEME_SAATI, MESAJ")
+    assert o.startswith("3 duyuru; alanlar: HATKODU, HAT, TIP, GUNCELLEME_SAATI, MESAJ")
     assert "'Günlük': 2" in o and "2 farklı hat kodu: 145T, 34" in o and "..." in o       # mesaj kısaltıldı
     assert "0 duyuru" in dy.ozet([]) and "liste değil" in dy.ozet({"a": 1})
     gonderilen = {}

@@ -1,7 +1,8 @@
 """İETT Duyurular servisini dener (#28): hatlara ait anlık duyurular (arıza, sefer iptali, güzergah değişikliği ...).
 
 Servis (İETT Web Servis Kullanım Dokümanı v1.5, 5.1): https://api.ibb.gov.tr/iett/UlasimDinamikVeri/Duyurular.asmx,
-`GetDuyurular_json` (parametresiz). Dönen alanlar: HAT (hat kodu), TIP ('Sefere Ait', 'Günlük' vb.), GUNCELLEME_SAATI, MESAJ.
+`GetDuyurular_json` (parametresiz). Dönen alanlar (gerçek yanıt): HATKODU (hat kodu), HAT (hat adı), TIP ('Günlük' güzergah değişikliği, 'Sefer' tek sefer iptali), GUNCELLEME_SAATI
+("Kayit Saati: 16:07", yalnız saat), MESAJ. Rozet için app/duyurular.py kullanılır.
 Bulut IP'lerinden erişim engellenmiş olabilir: yerel makinede çalıştırın.
 
 Kullanım:
@@ -29,7 +30,7 @@ def ozet(veri) -> str:
         return "0 duyuru (boş liste: şu an aktif duyuru yok ya da servis boş döndü)"
     alanlar = list(veri[0]) if isinstance(veri[0], dict) else []
     tipler = Counter(str(d.get("TIP", "?")) for d in veri if isinstance(d, dict))
-    hatlar = sorted({str(d.get("HAT", "")).strip() for d in veri if isinstance(d, dict) and d.get("HAT")})
+    hatlar = sorted({str(d.get("HATKODU", "")).strip() for d in veri if isinstance(d, dict) and d.get("HATKODU")})
     satirlar = []
     for d in veri[:5]:
         kisa = {k: (str(v)[:160] + ("..." if len(str(v)) > 160 else "")) for k, v in d.items()}

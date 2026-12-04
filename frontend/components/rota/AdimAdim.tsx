@@ -5,6 +5,7 @@ import { useDil } from "@/lib/i18n";
 import type { Mesajlar } from "@/lib/i18n/tr";
 import { hatRengi, modAdi, yaziRengi } from "@/lib/modes";
 import type { Etap, Yolculuk } from "@/lib/plan";
+import DuyuruKutusu from "@/components/rota/DuyuruKutusu";
 import { Otobus, ModIkonu, Saat, Yurume } from "@/components/rota/Ikonlar";
 import { planlandanUzun } from "@/lib/yurumeMantik";
 
@@ -132,6 +133,7 @@ export default function AdimAdim({ yolculuk, canli, gercekYurume }: { yolculuk: 
                       {canli.acikAnahtar === String(i) ? t.adim.otobusleriGizle : t.adim.otobusleriGor}
                     </button>
                   )}
+                  {e.alerts && e.alerts.length > 0 && <DuyuruKutusu duyurular={e.alerts} />}
                 </Satir>
                 <Satir renk={hatRengi(e.mode, e.route_short_name)} parca="orta">
                   <p className="py-1 text-[13px] text-murekkep-2">

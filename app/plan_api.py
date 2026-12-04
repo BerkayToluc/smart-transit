@@ -10,7 +10,7 @@ from cachetools import TTLCache
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
-from app import canli_plan, saglik, tatil
+from app import canli_plan, duyurular, saglik, tatil
 from app.routing import plan, servis
 from app.routing.graph import mesafe_m
 
@@ -61,6 +61,16 @@ class YerBilgisi(BaseModel):
     time: str = Field(..., description="ISO 8601, +03:00")
 
 
+class Duyuru(BaseModel):
+    """İETT hat duyurusu (#28). `line`: günlük güzergah/durak değişikliği; `trip`: bir seferin iptali (`trip_match`: bu etabın seferi)."""
+    kind: Literal["line", "trip"]
+    message: str
+    recorded_at: Optional[str] = Field(None, description="İETT kayıt saati (HH:MM, bugün)")
+    stop: Optional[str] = Field(None, description="trip: iptal edilen seferin kalkış durağı")
+    time: Optional[str] = Field(None, description="trip: iptal edilen seferin kalkış saati (HH:MM)")
+    trip_match: bool = False
+
+
 class Etap(BaseModel):
     type: Literal["walk", "transit"]
     mode: str                                   # walk | bus | metro | ferry ...
@@ -77,6 +87,7 @@ class Etap(BaseModel):
     polyline: List[List[float]] = Field(..., description="[[enlem, boylam], ...]")
     geometry: Optional[Literal["resmi", "durak"]] = Field(
         None, description="transit etabı: 'resmi' = İETT resmî hat güzergahından kesilmiş çizgi, 'durak' = durak sırası çizgisi")
+    alerts: Optional[List[Duyuru]] = Field(None, description="transit (otobüs/metrobüs) etabı: hattın İETT duyuruları (#28); duyuru yoksa alan yok")
 
     model_config = {"populate_by_name": True}
 
@@ -153,11 +164,33 @@ def _etap(g, e, o, d, gun0: datetime, guz=None, rayli=None) -> dict:
         kesit = kaynak.dilimle(g.hat_kisa[e.hat], (bas["lat"], bas["lng"]), (bit["lat"], bit["lng"]))
         if kesit:
             cizgi, geometri = [[la, lo] for la, lo in kesit], "resmi"
-    return {"type": "transit", "mode": e.mod, "route_short_name": g.hat_kisa[e.hat] or None,
-            "route_long_name": g.hat_uzun[e.hat] or None, "route_id": g.hat_id[e.hat],
-            "trip_id": g.meta_sefer_id[e.meta], "headsign": g.meta_baslik[e.meta] or None, "from": bas, "to": bit,
-            "num_stops": e.durak_sayisi, "duration": e.varis - e.kalkis, "polyline": cizgi,
-            "geometry": geometri}
+    sonuc = {"type": "transit", "mode": e.mod, "route_short_name": g.hat_kisa[e.hat] or None,
+             "route_long_name": g.hat_uzun[e.hat] or None, "route_id": g.hat_id[e.hat],
+             "trip_id": g.meta_sefer_id[e.meta], "headsign": g.meta_baslik[e.meta] or None, "from": bas, "to": bit,
+             "num_stops": e.durak_sayisi, "duration": e.varis - e.kalkis, "polyline": cizgi,
+             "geometry": geometri}
+    uyarilar = _duyurular(g, e)
+    if uyarilar:
+        sonuc["alerts"] = uyarilar
+    return sonuc
+
+
+DUYURU_MODLARI = ("bus", "metrobus")           # İETT duyuruları yalnız İETT hatları için
+
+
+def _duyurular(g, e) -> list:
+    """Etabın hattının İETT duyuruları; sefer iptali duyuruları seferin İLK durağı ve kalkış saatiyle eşleştirilir."""
+    if e.mod not in DUYURU_MODLARI or not g.hat_kisa[e.hat]:
+        return []
+    if not duyurular.hat_duyurulari(g.hat_kisa[e.hat]):          # önbellekte yoksa seferi aramaya gerek yok
+        return []
+    p = g.paternler[e.patern]
+    try:
+        s = p.meta.index(e.meta)
+        ilk_ad, ilk_sn = g.durak_ad[p.duraklar[0]], p.kalkis[0][s]
+    except (ValueError, IndexError):
+        ilk_ad, ilk_sn = "", -10 ** 9
+    return duyurular.etap_icin(g.hat_kisa[e.hat], ilk_ad, ilk_sn)
 
 
 ARAMA_PENCERESI_SN = 4 * 3600      # varışa göre aramada en erken kalkış: varıştan 4 saat önce
