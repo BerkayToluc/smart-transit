@@ -118,8 +118,14 @@ def dogrula(tanim: dict) -> None:
         for j, sf in enumerate(k.get("seferler", [])):
             if sf.get("hizmet") not in hizmetler:
                 h.append(f"{n}.seferler[{j}]: bilinmeyen hizmet {sf.get('hizmet')!r}")
-            if not sf.get("araliklar"):
-                h.append(f"{n}.seferler[{j}]: araliklar boş")
+            if not sf.get("araliklar") and not sf.get("saatler"):
+                h.append(f"{n}.seferler[{j}]: araliklar ya da saatler gerekli")
+            onceki_sn = None
+            for m, s_ in enumerate(sf.get("saatler", [])):                       # tek tek kalkış saatleri ("06:13", gece yarısından sonra "24:13")
+                sn = _zaman(s_, h, f"{n}.seferler[{j}].saatler[{m}]")
+                if sn is not None and onceki_sn is not None and sn <= onceki_sn:
+                    h.append(f"{n}.seferler[{j}].saatler[{m}]: saatler artmalı ({s_!r})")
+                onceki_sn = sn if sn is not None else onceki_sn
             for m, a in enumerate(sf.get("araliklar", [])):
                 nn = f"{n}.seferler[{j}].araliklar[{m}]"
                 ilk, son = _zaman(a.get("ilk"), h, nn), _zaman(a.get("son"), h, nn)
@@ -212,10 +218,13 @@ def gtfs_uret(tanim: dict, hedef_klasor: str) -> Dict[str, int]:
             for sn_no, ix in enumerate(indeksler, 1):
                 t = hms(abs(ist[ix]["ofset_sn"] - ist[i]["ofset_sn"]))
                 stop_times.append([sefer_id, t, t, ist[ix]["id"], sn_no])
-            for a in sf["araliklar"]:
+            for a in sf.get("araliklar", []):
                 ilk, son = parse_time(a["ilk"]), parse_time(a["son"])
                 for bas, bit, ar in kalkis_pencereleri(ilk, son, a["aralik_dk"] * 60):
                     frekans.append([sefer_id, hms(bas), hms(bit), ar, 0])
+            for s_ in sf.get("saatler", []):                                    # tek sefer: [t, t+1) penceresi
+                t = parse_time(s_)
+                frekans.append([sefer_id, hms(t), hms(t + 1), 60, 0])
     sayim["trips"] = _yaz(yol("trips"), ["route_id", "service_id", "trip_id", "trip_headsign", "direction_id"], trips)
     sayim["stop_times"] = _yaz(yol("stop_times"), ["trip_id", "arrival_time", "departure_time", "stop_id", "stop_sequence"],
                                stop_times)

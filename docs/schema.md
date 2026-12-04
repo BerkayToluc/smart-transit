@@ -131,6 +131,7 @@ Veri portalda yoksa ya da eskiyse (Marmaray) çizelge **kurallardan** üretilir;
   Bir kalıp `nereden`–`nereye` arasındaki istasyonları kullanır; ters yönde süreler simetriktir.
 - `hizmetler`: haftanın günleri (Pazartesi..Pazar için 0/1). 24:00 sonrası saatler (`25:28`) yazılabilir.
 - `araliklar`: "ilk ... son ... her X dakikada bir". İlk ve son sefer tam korunur (bkz. `kalkis_pencereleri`).
+- `saatler`: tek tek kalkış saatleri (`["06:13", "06:25", ..., "24:13"]`, artan; gece yarısından sonrası 24+). `araliklar` ile birlikte kullanılabilir; tarifesi düzensiz hatlar (T5, M5, M4) için.
 - Üretim her kalıp × hizmet için **şablon sefer** (saatleri 00:00:00'dan başlar) ve `frequencies` satırları yazar;
   gerçek seferlere açma planlama aşamasında yapılır. Tanım yüklenmeden önce doğrulanır (tüm hatalar birlikte bildirilir).
 - Komut: `python scripts/build_gtfs.py yukle marmaray --hedef sqlite:///gtfs_data/gtfs.db` (dosyalar `gtfs_data/marmaray/`
