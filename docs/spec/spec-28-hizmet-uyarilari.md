@@ -1,5 +1,7 @@
 # Spec #28: Hizmet uyarıları / duyurular rozeti
 
+> **Durum (04.12.2026):** P0 uygulandı: kaynak İETT `Duyurular` servisi; `/api/plan` etap `alerts`, kartta rozet ve adım listesinde duyuru kutusu (`app/duyurular.py`, `docs/arayuz.md`). Metro İstanbul duyuruları ve ciddiyet bazlı sıralama (P1) yapılmadı.
+
 ## Problem
 Planlı tarifeye göre önerilen bir hat arıza, iptal ya da yoldaki kapanma nedeniyle çalışmıyor olabilir; kullanıcı bunu rota seçtikten sonra öğrenir.
 

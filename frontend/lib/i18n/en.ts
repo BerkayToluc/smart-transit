@@ -111,6 +111,17 @@ export const en: Mesajlar = {
       tarifeye: "By timetable",
     },
   },
+  duyuru: {
+    baslik: "Line notices",
+    rozetIptal: "Trip cancelled",
+    rozetDuyuru: (n: number) => (n === 1 ? "1 notice" : `${n} notices`),
+    seferIptal: "This trip may be cancelled",
+    seferIptalDetay: (saat: string, durak: string) => `A cancellation notice exists for the ${saat} trip from ${durak}.`,
+    hatDuyurusu: "Line notice",
+    digerSeferler: (n: number) => (n === 1 ? "1 other trip on this line is announced as cancelled today" : `${n} other trips on this line are announced as cancelled today`),
+    kayit: (saat: string) => `İETT record ${saat}`,
+    kaynak: "Source: İETT",
+  },
   adim: {
     etiket: "Step-by-step journey",
     bekleme: (dk: number) => `${dk} min wait`,

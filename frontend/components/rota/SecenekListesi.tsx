@@ -6,7 +6,9 @@ import type { Mesajlar } from "@/lib/i18n/tr";
 import { hatRengi, modKisa, yaziRengi } from "@/lib/modes";
 import type { CanliBilgi, Etap, Yolculuk } from "@/lib/plan";
 import AdimAdim, { type CanliKancasi } from "@/components/rota/AdimAdim";
+import { DuyuruRozeti } from "@/components/rota/DuyuruKutusu";
 import { Asagi, ModIkonu, Yurume } from "@/components/rota/Ikonlar";
+import { yolculukDuyurusu } from "@/lib/duyuru";
 
 /** İlk otobüs bacağının canlı durumu: canlı araç (yeşil nokta), tarifeye göre (canlı veri yok) ve "daha iyi alternatif" uyarısı. */
 export function CanliSatiri({ l, guncelVaris }: { l: CanliBilgi; guncelVaris?: string }) {
@@ -142,6 +144,7 @@ export default function SecenekListesi({ secenekler, secili, detayAcik, onSec, c
       {secenekler.map((y, i) => {
         const acik = i === secili && detayAcik;
         const eti = etiket(i);
+        const duyuru = yolculukDuyurusu(y);
         return (
           <li key={i} className={acik ? "bg-yuzey" : ""}>
             <button
@@ -173,6 +176,7 @@ export default function SecenekListesi({ secenekler, secili, detayAcik, onSec, c
               <div className="mt-3">
                 <ZamanSeridi y={y} olcek={y.total_duration / enUzun} />
               </div>
+              {duyuru.seviye && <DuyuruRozeti seviye={duyuru.seviye} sayi={duyuru.sayi} />}
               {y.live && <CanliSatiri l={y.live} guncelVaris={y.adjusted_arrival_time} />}
               <div className="mt-2.5 flex items-center justify-between text-[13px] text-murekkep-2">
                 <span className="flex gap-4">

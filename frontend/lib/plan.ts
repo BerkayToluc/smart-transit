@@ -32,6 +32,16 @@ export interface Yer {
   time: string;
 }
 
+/** İETT hat duyurusu (#28). line: günlük güzergah/durak değişikliği; trip: bir seferin iptali (trip_match: bu etabın seferi). */
+export interface Duyuru {
+  kind: "line" | "trip";
+  message: string;
+  recorded_at?: string | null;
+  stop?: string | null;
+  time?: string | null;
+  trip_match?: boolean;
+}
+
 export interface Etap {
   type: "walk" | "transit";
   mode: string;
@@ -47,6 +57,7 @@ export interface Etap {
   distance_m?: number | null;
   polyline: [number, number][];
   geometry?: "resmi" | "durak"; // transit: resmî İETT güzergâh çizgisinden mi (resmi), durak sırasından mı (durak)
+  alerts?: Duyuru[]; // transit (otobüs/metrobüs): hattın İETT duyuruları; duyuru yoksa alan yok
 }
 
 /** İlk otobüs bacağı için canlı bilgi (#22). source=canli: canlı araç bulundu; tarife: planlı tarifeye göre. */
