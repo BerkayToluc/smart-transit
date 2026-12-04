@@ -6,7 +6,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from app import tatil
+from app import duyurular, tatil
 from app.routing import servis
 
 router = APIRouter()
@@ -61,7 +61,7 @@ def _tatil_takvimi() -> dict:
 @router.get("/health")
 def health():
     """Bileşen bazlı durum. Veritabanı yoksa 503; rota grafı yüklenirken ya da İETT erişilemiyorken 200 + `degraded`."""
-    bilesenler = {"veritabani": _veritabani(), "rota_grafi": _rota_grafi(), "iett": _iett(), "tatil_takvimi": _tatil_takvimi()}
+    bilesenler = {"veritabani": _veritabani(), "rota_grafi": _rota_grafi(), "iett": _iett(), "iett_duyurular": duyurular.durum(), "tatil_takvimi": _tatil_takvimi()}
     toplam = sum(plan_onbellek.values())
     bilesenler["plan_onbellegi"] = {**plan_onbellek, "isabet_orani": round(plan_onbellek["isabet"] / toplam, 3) if toplam else None}
     if bilesenler["veritabani"]["durum"] != "ok":
