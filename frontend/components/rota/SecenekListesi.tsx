@@ -8,7 +8,7 @@ import type { CanliBilgi, Etap, Yolculuk } from "@/lib/plan";
 import AdimAdim, { type CanliKancasi } from "@/components/rota/AdimAdim";
 import { DuyuruRozeti } from "@/components/rota/DuyuruKutusu";
 import { Asagi, ModIkonu, Yurume } from "@/components/rota/Ikonlar";
-import { yolculukDuyurusu } from "@/lib/duyuru";
+import { grupla, yolculukDuyurusu } from "@/lib/duyuru";
 
 /** İlk otobüs bacağının canlı durumu: canlı araç (yeşil nokta), tarifeye göre (canlı veri yok) ve "daha iyi alternatif" uyarısı. */
 export function CanliSatiri({ l, guncelVaris }: { l: CanliBilgi; guncelVaris?: string }) {
@@ -94,15 +94,21 @@ export function ZamanSeridi({ y, olcek }: { y: Yolculuk; olcek: number }) {
           );
         }
         const renk = hatRengi(e.mode, e.route_short_name);
+        const g = grupla(e.alerts);
+        const iptal = g.eslesen.length > 0;
+        const uyari = iptal || g.hat.length > 0;   // yalnız bu yolculuğu ilgilendiren duyuru; başka seferlerin iptali işaret koymaz
         return (
           <span
             key={i}
             title={`${e.route_short_name ?? ""} ${e.route_long_name ?? ""}`.trim()}
-            className="serit-parca flex items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs font-bold"
+            className="serit-parca relative flex items-center justify-center gap-1 whitespace-nowrap rounded-md px-1.5 text-xs font-bold"
             style={{ flex: `${agirlik} 1 0%`, minWidth: bolumEnAz(etiketler[i]), background: renk, color: yaziRengi(renk) }}
           >
             <ModIkonu mod={e.mode} className="shrink-0 text-sm" />
             <span className="tnum">{etiketler[i]}</span>
+            {uyari && (
+              <span className={`absolute -right-1 -top-2 grid h-4 w-4 place-items-center rounded-full border text-[10px] font-extrabold leading-none ${iptal ? "border-hata bg-hata-zemin text-hata" : "border-murekkep-3 bg-iskele-zemin text-murekkep"}`}>!</span>
+            )}
           </span>
         );
       })}
