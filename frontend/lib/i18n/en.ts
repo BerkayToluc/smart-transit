@@ -119,6 +119,7 @@ export const en: Mesajlar = {
     seferIptalDetay: (saat: string, durak: string) => `A cancellation notice exists for the ${saat} trip from ${durak}.`,
     hatDuyurusu: "Line notice",
     digerSeferler: (n: number) => (n === 1 ? "1 other trip on this line is announced as cancelled today" : `${n} other trips on this line are announced as cancelled today`),
+    digerSeferSatir: (saat: string, durak: string) => `${durak} · ${saat}`,
     kayit: (saat: string) => `İETT record ${saat}`,
     kaynak: "Source: İETT",
   },

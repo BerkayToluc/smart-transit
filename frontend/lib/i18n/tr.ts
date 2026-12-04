@@ -119,6 +119,7 @@ export const tr = {
     seferIptalDetay: (saat: string, durak: string) => `${durak} duraktan ${saat}'de kalkacak sefer için iptal duyurusu var.`,
     hatDuyurusu: "Hat duyurusu",
     digerSeferler: (n: number) => (n === 1 ? "Bu hatta bugün 1 başka seferin iptal duyurusu var" : `Bu hatta bugün ${n} başka seferin iptal duyurusu var`),
+    digerSeferSatir: (saat: string, durak: string) => `${durak} · ${saat}`,
     kayit: (saat: string) => `İETT kaydı ${saat}`,
     kaynak: "Kaynak: İETT",
   },
