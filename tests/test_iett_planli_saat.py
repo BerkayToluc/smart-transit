@@ -8,6 +8,7 @@ import requests
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 import iett_planli_saat as ips  # noqa: E402
+import iett_duyurular  # noqa: E402,F401
 
 
 class Yanit:
@@ -62,3 +63,24 @@ def test_ozet_ve_giris_dogrulama(monkeypatch, capsys):
     o = ips.ozet([{"A": 1, "B": 2}] * 7)
     assert "7 satır; alanlar: A, B" in o and o.count('{"A": 1, "B": 2}') == 5          # yalnızca ilk 5 satır
     assert ips.main(["--durak", "abc"]) == 2 and ips.main(["--hat", "<x>"]) == 2
+
+
+def test_parametresiz_islem_zarfi_ve_duyurular_ozeti():
+    z = ips.zarf("GetDuyurular_json")
+    assert '<GetDuyurular_json xmlns="http://tempuri.org/"></GetDuyurular_json>' in z
+    import iett_duyurular as dy
+    veri = [{"HAT": "145T", "TIP": "Günlük", "GUNCELLEME_SAATI": "2026-12-04 08:00:00", "MESAJ": "x" * 300},
+            {"HAT": "34", "TIP": "Sefere Ait", "GUNCELLEME_SAATI": "2026-12-04 09:00:00", "MESAJ": "kısa"},
+            {"HAT": "145T", "TIP": "Günlük", "GUNCELLEME_SAATI": "2026-12-04 10:00:00", "MESAJ": "y"}]
+    o = dy.ozet(veri)
+    assert o.startswith("3 duyuru; alanlar: HAT, TIP, GUNCELLEME_SAATI, MESAJ")
+    assert "'Günlük': 2" in o and "2 farklı hat kodu: 145T, 34" in o and "..." in o       # mesaj kısaltıldı
+    assert "0 duyuru" in dy.ozet([]) and "liste değil" in dy.ozet({"a": 1})
+    gonderilen = {}
+
+    def post(url, data, headers, timeout):
+        gonderilen.update(url=url, soapaction=headers["SOAPAction"])
+        return Yanit(sonuc_zarfi("GetDuyurular_json", json.dumps(veri[:1]).replace('"', "&quot;")))
+
+    assert ips.cagir(dy.ISLEM, url=dy.URL, http_post=post) == veri[:1]
+    assert gonderilen == {"url": dy.URL, "soapaction": '"http://tempuri.org/GetDuyurular_json"'}

@@ -9,6 +9,7 @@ from typing import Dict, List, Tuple
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query
 
+from app import tatil
 from app.gtfs.textfix import ascii_katla
 from app.guvenlik import hiz_siniri
 from app.routing import servis
@@ -64,7 +65,7 @@ def durak_kalkislari(stop_id: str = Path(..., min_length=3, max_length=60), limi
         raise HTTPException(status_code=404, detail="Durak bulunamadı.")
     i0 = idx[stop_id]
     simdi = _simdi()
-    gun, simdi_sn = simdi.weekday(), simdi.hour * 3600 + simdi.minute * 60 + simdi.second
+    gun, simdi_sn = tatil.servis_gunu(simdi), simdi.hour * 3600 + simdi.minute * 60 + simdi.second
     uyeler = _istasyon_uyeleri(g, i0)
 
     # (hat, mod, yön) başına en çok seferli örüntü; son durağı olan ya da binilemeyen örüntüler dışarıda

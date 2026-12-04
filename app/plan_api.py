@@ -10,7 +10,7 @@ from cachetools import TTLCache
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
 
-from app import canli_plan, saglik
+from app import canli_plan, saglik, tatil
 from app.routing import plan, servis
 from app.routing.graph import mesafe_m
 
@@ -240,12 +240,12 @@ def _plan_hesapla(istek: PlanIstegi):
         hedef = _yerel(istek.arrive_by)
         gun0 = hedef.replace(hour=0, minute=0, second=0, microsecond=0)
         t_sn = hedef.hour * 3600 + hedef.minute * 60 + hedef.second
-        secenekler = _varisa_gore(g, (o.lat, o.lng), (d_.lat, d_.lng), hedef.weekday(), t_sn, ortak)
+        secenekler = _varisa_gore(g, (o.lat, o.lng), (d_.lat, d_.lng), tatil.servis_gunu(hedef), t_sn, ortak)
     else:
         baslangic = _yerel(istek.depart_at)
         gun0 = baslangic.replace(hour=0, minute=0, second=0, microsecond=0)
         saat_sn = baslangic.hour * 3600 + baslangic.minute * 60 + baslangic.second
-        secenekler = plan.planla(g, (o.lat, o.lng), (d_.lat, d_.lng), baslangic.weekday(), saat_sn, **ortak)
+        secenekler = plan.planla(g, (o.lat, o.lng), (d_.lat, d_.lng), tatil.servis_gunu(baslangic), saat_sn, **ortak)
     if not secenekler:
         neden, mesaj = "baglanti_yok", "Bu iki nokta arasında seçili modlarla bir rota bulunamadı."
         if istek.arrive_by is not None:

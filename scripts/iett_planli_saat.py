@@ -31,14 +31,16 @@ class ServisHatasi(Exception):
     pass
 
 
-def zarf(islem: str, alan: str, deger: str) -> str:
+def zarf(islem: str, alan=None, deger: str = "") -> str:
+    """SOAP zarfı. `alan` None ise parametresiz işlem (örn. GetDuyurular_json)."""
+    govde = f"<{alan}>{xml_kacis(deger)}</{alan}>" if alan else ""
     return (f'<?xml version="1.0" encoding="utf-8"?>'
             f'<soap:Envelope xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" '
-            f'xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><{islem} xmlns="{NS}"><{alan}>{xml_kacis(deger)}</{alan}>'
+            f'xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><{islem} xmlns="{NS}">{govde}'
             f'</{islem}></soap:Body></soap:Envelope>')
 
 
-def cagir(islem: str, alan: str, deger: str, *, url: str = URL, http_post=requests.post, zaman_asimi: int = 30):
+def cagir(islem: str, alan=None, deger: str = "", *, url: str = URL, http_post=requests.post, zaman_asimi: int = 30):
     """SOAP çağrısı; `<islem>Result` içindeki JSON dizesini çözüp döndürür. SOAP Fault ve HTTP hatası ServisHatasi olur."""
     basliklar = {"Content-Type": "text/xml; charset=utf-8", "SOAPAction": f'"{NS}{islem}"'}
     try:

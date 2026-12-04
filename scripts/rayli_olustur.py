@@ -1,20 +1,31 @@
-"""T5 ve M5 uzatması için elle tanımlı besleme dosyalarını (data/t5.json, data/m5_uzatma.json) üretir (#80).
+"""T5, M5 uzatması ve M4 uzantısı için elle tanımlı besleme dosyalarını (data/t5.json, m5_uzatma.json, m4_uzatma.json) üretir (#80, #92).
 
-Neden elle: İBB çok modlu beslemesi (2018-2023) T5'i (Eminönü - Alibeyköy) ve M5'in Çekmeköy sonrasını (Sultanbeyli'ye kadar)
-içermiyor. İstasyon sırası ve konumları Vikipedi'den (tr.wikipedia.org: "T5 (İstanbul Tramvayı)", "M5 (İstanbul Metrosu)" ve istasyon
-sayfalarının koordinatları, 2026-11-29). Süreler hat toplam süresinden (T5: 32 dk / 10,1 km; M5: 50 dk / 36,3 km) istasyonlar arası mesafeyle
-orantılı dağıtılır; sıklık Vikipedi'deki değerlerdir. İLK/SON SEFER SAATLERİ resmî tarifeden DOĞRULANMADI (metro.istanbul bulut
-ortamından açılmıyor): varsayım 06:00-24:00, `data/*.json` içinde "dogrulanmadi" notuyla işaretlidir; yerelde resmî saatle düzeltilmeli.
+Neden elle: İBB çok modlu beslemesi (2018-2023) T5'i (Eminönü - Alibeyköy), M5'in Çekmeköy sonrasını (Sultanbeyli'ye kadar) ve M4'ün Tavşantepe
+sonrasını (Sabiha Gökçen Havalimanı) içermiyor. İstasyon sırası ve konumları Vikipedi'den (tr.wikipedia.org istasyon sayfalarının koordinatları,
+2026-11-29). Süreler hat toplam süresinden (T5: 32 dk / 10,1 km; M5: 50 dk / 36,3 km; M4: 52 dk / 33,5 km) istasyonlar arası mesafeyle orantılı dağıtılır.
+
+SEFER SAATLERİ: `data/metro_tarifeleri.json` (Metro İstanbul sitesi, proje sahibinin 4 Aralık 2026'da yapıştırdığı hat sayfaları). Hafta içi (Pzt-Cum)
+kalkış saatleri TEK TEK alınır (Cuma gecesi seferleri dahil); Cumartesi/Pazar için yalnızca sefer sayısı + ilk/son sefer olduğundan eşit aralıklı kural üretilir
+(sayı tutacak şekilde yuvarlanmış aralık: YAKLAŞIK). Uzatma beslemelerinin saatleri, tam hat tarifesinin uzatmaya ulaşma süresiyle kaydırılır
+(M5: Üsküdar -> Çekmeköy `CEKMEKOY_DK`; M4: Kadıköy -> Tavşantepe `KADIKOY_TAVSANTEPE_DK`): kaydırmalar YAKLAŞIK.
 
 Kullanım:  python scripts/rayli_olustur.py
 """
 import json
 import math
 import os
+import sys
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERI_TARIHI = "2026-11-29"
+sys.path.insert(0, KOK)
+from app.gtfs.reader import parse_time  # noqa: E402
+
+VERI_TARIHI = "2026-12-04"
 KAYNAK_TR = "https://tr.wikipedia.org/wiki/"
+TARIFE_YOLU = os.path.join(KOK, "data", "metro_tarifeleri.json")
+CEKMEKOY_DK = 36                # M5: Üsküdar -> Çekmeköy (tüm hat 50 dk; uzatma ~14 dk, geri kalanı 36 dk)
+KADIKOY_TAVSANTEPE_DK = 38      # M4: Kadıköy -> Tavşantepe (İBB beslemesindeki M4: 18 durak, 38 dk)
+SABIHA_DONUS_DK = 4             # M4: Sabiha Gökçen'de dönüş bekleme süresi (tahmin)
 
 # (kimlik, ad, enlem, boylam): Vikipedi istasyon sayfası koordinatları (5 hane)
 T5 = [
@@ -76,50 +87,95 @@ def ofsetler(ist, saniye_km=None, toplam_sn=None, en_az_sn=60):
     return o
 
 
-def tanim(besleme, kurum, hat, ist, ofs, ilk, son, aralik_dk, uc_ad):
-    a, b = ist[0], ist[-1]
+def tarife_oku() -> dict:
+    with open(TARIFE_YOLU, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def kaydir(saat: str, dk: int) -> str:
+    """"06:13" + 36 dk -> "06:49"; gece yarısından sonrası 24 saati aşar ("24:13")."""
+    sn = parse_time(saat) + dk * 60
+    return f"{sn // 3600:02d}:{sn % 3600 // 60:02d}"
+
+
+def aralik_dk(g: dict) -> int:
+    """Yalnızca sefer sayısı + ilk/son sefer biliniyorsa eşit aralık (dk): (son - ilk) / (sefer - 1), en az 1."""
+    return max(1, round((parse_time(g["son"]) - parse_time(g["ilk"])) / 60 / (g["sefer"] - 1)))
+
+
+HIZMETLER = {
+    "pzt_per": {"gunler": [1, 1, 1, 1, 0, 0, 0], "aciklama": "Pazartesi-Perşembe"},
+    "cuma": {"gunler": [0, 0, 0, 0, 1, 0, 0], "aciklama": "Cuma (gece seferleri dahil)"},
+    "cumartesi": {"gunler": [0, 0, 0, 0, 0, 1, 0], "aciklama": "Cumartesi"},
+    "pazar": {"gunler": [0, 0, 0, 0, 0, 0, 1], "aciklama": "Pazar"},
+}
+
+
+def yon_seferleri(y: dict, kayma_dk: int) -> list:
+    """Bir yönün tarifesinden `seferler` listesi: Pzt-Per ve Cuma tek tek saat; Cumartesi/Pazar eşit aralıklı kural. `kayma_dk` saatleri kaydırır."""
+    hi = y["hafta_ici"]
+    kay = lambda liste: [kaydir(t, kayma_dk) for t in liste]  # noqa: E731
+    sf = [{"hizmet": "pzt_per", "saatler": kay(hi["saatler"])},
+          {"hizmet": "cuma", "saatler": kay(hi["saatler"] + y.get("cuma_gecesi", []))}]
+    for ad in ("cumartesi", "pazar"):
+        g = y[ad]
+        sf.append({"hizmet": ad, "araliklar": [{"ilk": kaydir(g["ilk"], kayma_dk), "son": kaydir(g["son"], kayma_dk), "aralik_dk": aralik_dk(g)}]})
+    return sf
+
+
+def tanim(besleme, kurum, hat, ist, ofs, yonler):
+    """`yonler`: [(yon_no, baslik, nereden_indeksi, nereye_indeksi, tarife_yonu, kayma_dk)]."""
+    kaliplar = []
+    for yon_no, baslik, i, j, tarife, kayma in yonler:
+        a, b = ist[i], ist[j]
+        kaliplar.append({"id": f"{a[0]}_{b[0]}", "hat": hat["id"], "yon": yon_no, "baslik": baslik, "nereden": a[0], "nereye": b[0],
+                         "seferler": yon_seferleri(tarife, kayma)})
     return {
         "besleme": besleme,
         "kurum": kurum,
         "istasyonlar": [{"id": i[0], "ad": i[1], "enlem": i[2], "boylam": i[3], "ofset_sn": o} for i, o in zip(ist, ofs)],
-        "hizmetler": {"her_gun": {"gunler": [1, 1, 1, 1, 1, 1, 1], "aciklama": "Her gün"}},
+        "hizmetler": HIZMETLER,
         "hatlar": [hat],
-        "kaliplar": [
-            {"id": f"{a[0]}_{b[0]}", "hat": hat["id"], "yon": 0, "baslik": uc_ad[1], "nereden": a[0], "nereye": b[0],
-             "seferler": [{"hizmet": "her_gun", "araliklar": [{"ilk": ilk, "son": son, "aralik_dk": aralik_dk}]}]},
-            {"id": f"{b[0]}_{a[0]}", "hat": hat["id"], "yon": 1, "baslik": uc_ad[0], "nereden": b[0], "nereye": a[0],
-             "seferler": [{"hizmet": "her_gun", "araliklar": [{"ilk": ilk, "son": son, "aralik_dk": aralik_dk}]}]},
-        ],
+        "kaliplar": kaliplar,
     }
 
 
 KURUM = {"id": "metro_istanbul", "ad": "Metro İstanbul", "url": "https://www.metro.istanbul"}
-UYARI = ("İlk/son sefer saatleri (06:00-24:00) resmî tarifeden DOĞRULANMADI (dogrulanmadi); yerelde metro.istanbul ile "
-         "karşılaştırılıp data dosyasında düzeltilmeli.")
+TARIFE_NOTU = ("Sefer saatleri: Metro İstanbul sitesi (data/metro_tarifeleri.json, 4 Aralık 2026): hafta içi tek tek; Cumartesi/Pazar yalnızca sefer sayısı + ilk/son "
+               "sefer olduğundan eşit aralıkla YAKLAŞIK (yaklasik).")
 
 
 def uret():
+    t = tarife_oku()
+    t5_ofs = ofsetler(T5, toplam_sn=32 * 60, en_az_sn=60)
     t5 = tanim(
         {"id": "t5", "ad": "T5 Eminönü - Alibeyköy Cep Otogarı (Metro İstanbul, elle tanımlı)", "veri_tarihi": VERI_TARIHI,
-         "kaynak": f"Vikipedi {KAYNAK_TR}T5_(İstanbul_Tramvayı) ve istasyon sayfaları: 14 istasyon, 10,1 km, yolculuk süresi 32 dk, sefer sıklığı 10 dk; "
-                   f"süreler mesafeyle orantılı dağıtıldı. {UYARI}"},
-        KURUM, {"id": "t5", "kisa_ad": "T5", "uzun_ad": "Eminönü - Alibeyköy Cep Otogarı"},
-        T5, ofsetler(T5, toplam_sn=32 * 60, en_az_sn=60), "06:00", "23:50", 10, ("Eminönü", "Alibeyköy Cep Otogarı"))
+         "kaynak": f"Vikipedi {KAYNAK_TR}T5_(İstanbul_Tramvayı) ve istasyon sayfaları: 14 istasyon, 10,1 km, yolculuk süresi 32 dk; süreler mesafeyle "
+                   f"orantılı dağıtıldı. {TARIFE_NOTU} Saatler hattın başlangıç istasyonundan kabul edildi."},
+        KURUM, {"id": "t5", "kisa_ad": "T5", "uzun_ad": "Eminönü - Alibeyköy Cep Otogarı"}, T5, t5_ofs,
+        [(0, "Alibeyköy Cep Otogarı", 0, -1, t["hatlar"]["T5"]["yonler"]["alibeykoy"], 0),
+         (1, "Eminönü", -1, 0, t["hatlar"]["T5"]["yonler"]["eminonu"], 0)])
+    m5_ofs = ofsetler(M5_UZATMA, saniye_km=50 * 60 / 36.3, en_az_sn=90)
     m5 = tanim(
         {"id": "m5x", "ad": "M5 Çekmeköy - Sultanbeyli uzatması (Metro İstanbul, elle tanımlı)", "veri_tarihi": VERI_TARIHI,
-         "kaynak": f"Vikipedi {KAYNAK_TR}M5_(İstanbul_Metrosu): Çekmeköy - Samandıra Merkez 16.03.2024, Sancaktepe Şehir Hastanesi ve "
-                   f"Samandıra Merkez - Sultanbeyli 22.05.2026; sıklık 6 dk (diğer saatler; pikte 4 dk 10 sn); süreler hat ortalamasından "
-                   f"(36,3 km / 50 dk) mesafeyle ölçeklendi. Ana hat (Üsküdar - Çekmeköy) İBB beslemesinde; bu besleme Çekmeköy'de ona "
-                   f"AKTARMAYLA bağlanır (kesintisiz sefer modellenmedi). {UYARI}"},
-        KURUM, {"id": "m5x", "kisa_ad": "M5", "uzun_ad": "Çekmeköy - Sultanbeyli (uzatma)"},
-        M5_UZATMA, ofsetler(M5_UZATMA, saniye_km=50 * 60 / 36.3, en_az_sn=90), "06:00", "23:45", 6, ("Çekmeköy", "Sultanbeyli"))
+         "kaynak": f"Vikipedi {KAYNAK_TR}M5_(İstanbul_Metrosu): Çekmeköy - Samandıra Merkez 16.03.2024, Sancaktepe Şehir Hastanesi ve Samandıra Merkez - "
+                   f"Sultanbeyli 22.05.2026; süreler hat ortalamasından (36,3 km / 50 dk) mesafeyle ölçeklendi. {TARIFE_NOTU} Sultanbeyli yönü saatleri Üsküdar "
+                   f"kalkışlarının {CEKMEKOY_DK} dk (Üsküdar -> Çekmeköy) kaydırılmışı, Üsküdar yönü saatleri Sultanbeyli kalkışları (yaklasik). Ana hat "
+                   f"(Üsküdar - Çekmeköy) İBB beslemesinde; bu besleme Çekmeköy'de ona AKTARMAYLA bağlanır (kesintisiz sefer modellenmedi)."},
+        KURUM, {"id": "m5x", "kisa_ad": "M5", "uzun_ad": "Çekmeköy - Sultanbeyli (uzatma)"}, M5_UZATMA, m5_ofs,
+        [(0, "Sultanbeyli", 0, -1, t["hatlar"]["M5"]["yonler"]["sultanbeyli"], CEKMEKOY_DK),
+         (1, "Çekmeköy", -1, 0, t["hatlar"]["M5"]["yonler"]["uskudar"], 0)])
+    m4_ofs = ofsetler(M4_UZATMA, saniye_km=52 * 60 / 33.5, en_az_sn=90)
+    m4_ek_dk = round(m4_ofs[-1] / 60)
     m4 = tanim(
         {"id": "m4x", "ad": "M4 Tavşantepe - Sabiha Gökçen Havalimanı uzantısı (Metro İstanbul, elle tanımlı)", "veri_tarihi": VERI_TARIHI,
-         "kaynak": f"Vikipedi {KAYNAK_TR}M4_(İstanbul_Metrosu): Tavşantepe - Sabiha Gökçen Hvl. 2 Ekim 2022, 4 istasyon, 7,4 km; sıklık pikte 5, "
-                   f"diğer saatlerde 10 dk (10 dk alındı); süreler hat ortalamasından (33,5 km / 52 dk) mesafeyle ölçeklendi. Ana hat (Kadıköy - Tavşantepe) "
-                   f"İBB beslemesinde; bu besleme Tavşantepe'de ona AKTARMAYLA bağlanır (kesintisiz sefer modellenmedi). {UYARI}"},
-        KURUM, {"id": "m4x", "kisa_ad": "M4", "uzun_ad": "Tavşantepe - Sabiha Gökçen Havalimanı (uzantı)"},
-        M4_UZATMA, ofsetler(M4_UZATMA, saniye_km=52 * 60 / 33.5, en_az_sn=90), "06:00", "23:45", 10, ("Tavşantepe", "Sabiha Gökçen Havalimanı"))
+         "kaynak": f"Vikipedi {KAYNAK_TR}M4_(İstanbul_Metrosu): Tavşantepe - Sabiha Gökçen Hvl. 2 Ekim 2022, 4 istasyon, 7,4 km; süreler hat ortalamasından "
+                   f"(33,5 km / 52 dk) mesafeyle ölçeklendi. {TARIFE_NOTU} Yalnızca Sabiha Gökçen yönü tarifesi var: Tavşantepe kalkışları Kadıköy kalkışlarının "
+                   f"{KADIKOY_TAVSANTEPE_DK} dk, Sabiha Gökçen'den dönüş kalkışları {KADIKOY_TAVSANTEPE_DK + m4_ek_dk + SABIHA_DONUS_DK} dk kaydırılmışıdır (yaklasik). Ana hat "
+                   f"(Kadıköy - Tavşantepe) İBB beslemesinde; bu besleme Tavşantepe'de ona AKTARMAYLA bağlanır (kesintisiz sefer modellenmedi)."},
+        KURUM, {"id": "m4x", "kisa_ad": "M4", "uzun_ad": "Tavşantepe - Sabiha Gökçen Havalimanı (uzantı)"}, M4_UZATMA, m4_ofs,
+        [(0, "Sabiha Gökçen Havalimanı", 0, -1, t["hatlar"]["M4"]["yonler"]["sabiha"], KADIKOY_TAVSANTEPE_DK),
+         (1, "Tavşantepe", -1, 0, t["hatlar"]["M4"]["yonler"]["sabiha"], KADIKOY_TAVSANTEPE_DK + m4_ek_dk + SABIHA_DONUS_DK)])
     return {"t5.json": t5, "m5_uzatma.json": m5, "m4_uzatma.json": m4}
 
 
