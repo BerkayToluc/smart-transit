@@ -17,10 +17,10 @@ const govde = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "SmartTransit: İstanbul'da aktarmalı rota",
-  description: "Metro, tramvay, Marmaray, vapur, metrobüs ve otobüsü birleştiren İstanbul rota planlayıcı.",
-  applicationName: "smarttransit",
-  appleWebApp: { capable: true, title: "smarttransit", statusBarStyle: "default" },
+  title: "SmartTransit: İstanbul'da nasıl giderim?",
+  description: "Metro, tramvay, Marmaray, vapur ve otobüsle en iyi güzergahı bulur.",
+  applicationName: "SmartTransit",
+  appleWebApp: { capable: true, title: "SmartTransit", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

@@ -10,7 +10,7 @@ export const tr = {
     beklenmeyenHata: "Beklenmeyen bir hata oluştu.",
   },
   dil: { etiket: "Dil", tr: "Türkçe", en: "English" },
-  tema: { etiket: "Görünüm teması", acik: "Açık tema", sistem: "Sistem teması", koyu: "Koyu tema" },
+  tema: { etiket: "Görünüm teması", acik: "Açık tema", koyu: "Koyu tema" },
   mod: {
     metro: { ad: "Metro", kisa: "Metro" },
     tram: { ad: "Tramvay", kisa: "Tramvay" },

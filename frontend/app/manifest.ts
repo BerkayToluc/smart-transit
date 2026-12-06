@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 // Ana ekrana eklenebilir uygulama bildirimi (PWA). Renkler tema belirteçleriyle aynı: gündüz "Sis".
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SmartTransit: İstanbul'da aktarmalı rota",
-    short_name: "smarttransit",
-    description: "Metro, tramvay, Marmaray, vapur, metrobüs ve otobüsü birleştiren İstanbul rota planlayıcı.",
+    name: "SmartTransit: İstanbul'da nasıl giderim?",
+    short_name: "SmartTransit",
+    description: "Metro, tramvay, Marmaray, vapur ve otobüsle en iyi güzergahı bulur.",
     lang: "tr",
     start_url: "/",
     scope: "/",

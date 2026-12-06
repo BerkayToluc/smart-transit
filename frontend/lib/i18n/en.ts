@@ -10,7 +10,7 @@ export const en: Mesajlar = {
     beklenmeyenHata: "Something went wrong.",
   },
   dil: { etiket: "Language", tr: "Türkçe", en: "English" },
-  tema: { etiket: "Colour theme", acik: "Light theme", sistem: "System theme", koyu: "Dark theme" },
+  tema: { etiket: "Colour theme", acik: "Light theme", koyu: "Dark theme" },
   mod: {
     metro: { ad: "Metro", kisa: "Metro" },
     tram: { ad: "Tram", kisa: "Tram" },
@@ -185,7 +185,7 @@ export const en: Mesajlar = {
     sonra: "Next",
     simdi: "now",
     canli: "live",
-    baslik: (ad: string) => `${ad}: smarttransit`,
+    baslik: (ad: string) => `${ad}: SmartTransit`,
   },
   yakin: {
     baslik: "Stops near me",
