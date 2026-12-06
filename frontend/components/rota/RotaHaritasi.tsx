@@ -235,7 +235,7 @@ export default function RotaHaritasi({ araclar, odak, durum, yolculuk, baslangic
     };
   }, [harita, yolculuk, baslangic, varis, karanlik, t]);
 
-  // Canlı araç işaretçileri (rota çizgisinden bağımsız; 10 sn'lik yenilemede yalnız bunlar yeniden çizilir)
+  // Canlı araç işaretçileri (rota çizgisinden bağımsız; 20 sn'lik yenilemede yalnız bunlar yeniden çizilir)
   useEffect(() => {
     if (!harita || araclar.length === 0) return;
     const isaretler = araclar.map((a) => {
@@ -260,7 +260,7 @@ export default function RotaHaritasi({ araclar, odak, durum, yolculuk, baslangic
     return () => isaretler.forEach((m) => m.setMap(null));
   }, [harita, araclar, tema, t]);
 
-  // "Otobüsleri gör" açılınca biniş durağı ve en yakın araçlar ekrana sığdırılır (yalnızca bir kez; 10 sn'lik yenilemede değil)
+  // "Otobüsleri gör" açılınca biniş durağı ve en yakın araçlar ekrana sığdırılır (yalnızca bir kez; 20 sn'lik yenilemede değil)
   const sonOdak = useRef("");
   useEffect(() => {
     if (!odak) sonOdak.current = ""; // panel kapandı: bir sonraki açılışta yeniden sığdır

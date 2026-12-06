@@ -162,7 +162,7 @@ export const tr = {
     planli: (liste: string) => `: planlı kalkış ${liste}`,
     seferYok: ": bugün başka sefer görünmüyor",
     sure: (dk: number) => `Biniş ile iniş arası tarifede yaklaşık ${dk} dk.`,
-    yenilenir: "Canlı veri, 10 saniyede bir yenilenir.",
+    yenilenir: "Canlı veri, 20 saniyede bir yenilenir.",
   },
   durak: {
     geri: "← Rota planla",

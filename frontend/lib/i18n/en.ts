@@ -162,7 +162,7 @@ export const en: Mesajlar = {
     planli: (liste: string) => `: scheduled departures ${liste}`,
     seferYok: ": no more trips today",
     sure: (dk: number) => `Boarding to alighting takes about ${dk} min by timetable.`,
-    yenilenir: "Live data refreshes every 10 seconds.",
+    yenilenir: "Live data refreshes every 20 seconds.",
   },
   durak: {
     geri: "← Plan a route",

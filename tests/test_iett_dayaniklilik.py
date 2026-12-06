@@ -53,7 +53,7 @@ def test_gecici_hata_yeniden_denenir_ve_basarir(monkeypatch, hizli):
     assert d["erisilemiyor"] is False and d["araclar"] == [{"kapino": "A1"}] and len(cagri) == 3
 
 
-def test_surekli_hata_erisilemiyor_isaretlenir_loglanir_ve_kisa_onbelleklenir(monkeypatch, hizli, caplog):
+def test_surekli_hata_erisilemiyor_isaretlenir_loglanir_ve_bir_dakika_onbelleklenir(monkeypatch, hizli, caplog):
     cagri = []
 
     def post(*a, **k):
@@ -68,10 +68,15 @@ def test_surekli_hata_erisilemiyor_isaretlenir_loglanir_ve_kisa_onbelleklenir(mo
     assert any("İETT SOAP hatası" in m for m in caplog.messages)
     live.iett_durum("SH1")                                 # fırtına önleme: hata birkaç sn tekrarlanmaz
     assert len(cagri) == live.SOAP_DENEME
-    # hata önbelleği dolunca yeniden denenir
-    monkeypatch.setattr(live, "HATA_ONBELLEK_SN", -1)
+    # hata önbelleği 1 dk: 30 sn sonra hâlâ tekrarlanmaz, 61 sn sonra yeniden denenir
+    t0 = live.time.monotonic()
+    monkeypatch.setattr(live.time, "monotonic", lambda: t0 + 30)
+    live.iett_durum("SH1")
+    assert len(cagri) == live.SOAP_DENEME
+    monkeypatch.setattr(live.time, "monotonic", lambda: t0 + 61)
     live.iett_durum("SH1")
     assert len(cagri) == 2 * live.SOAP_DENEME
+    assert live.HATA_ONBELLEK_SN == 60 and live.iett_cache.ttl >= live.HATA_ONBELLEK_SN        # kayıt, hata geçerlilik süresinden önce düşmesin
 
 
 def test_bozuk_yanit_hata_sayilir(monkeypatch, hizli):

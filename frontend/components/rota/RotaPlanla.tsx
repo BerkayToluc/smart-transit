@@ -104,7 +104,7 @@ export default function RotaPlanla() {
   const sonuc = istek ? (veri?.sonuc ?? null) : null;
   const hata = istek && !yukleniyor ? (veri?.hata ?? null) : null;
 
-  // Canlı yaklaşan otobüsler: açık bacak için 10 saniyede bir yenilenir (görünür sekmede)
+  // Canlı yaklaşan otobüsler: açık bacak için 20 saniyede bir yenilenir (görünür sekmede)
   const canliSecimAnahtari = canli ? `${canli.anahtar}|${canliHepsi ? "*" : canliHatlar.join(",")}` : "";
   useEffect(() => {
     if (!canli) return;
@@ -121,7 +121,7 @@ export default function RotaPlanla() {
     void getir();
     const aralik = setInterval(() => {
       if (document.visibilityState === "visible") void getir();
-    }, 10000);
+    }, 20000);   // İETT canlı servisi saatte 100 isteğe sınırlı: sık yenileme sunucuda önbelleğe düşer ama bütçeyi tüketir
     return () => {
       ac.abort();
       clearInterval(aralik);

@@ -62,7 +62,7 @@ Seçili rotanın hemen üstünde **"Canlı otobüsler"** bölümü vardır (önc
 **İETT otobüsü bacağı** (metrobüs hariç) için bir satır ve "Otobüsleri gör" düğmesi içerir. Adım listesindeki bacak da aynı düğmeyi taşır ve
 aynı paneli açar/kapar. Açılınca o bacağın biniş durağından iniş
 durağına giden tüm hatlar çip olarak listelenir (**çoklu seçim** ve **Hepsi**); seçili hatların canlı araçları kapı
-numarası ve biniş durağına kalan dakikayla sıralanır (10 sn'de bir yenilenir), tüm araçları haritada görünür (biniş durağına
+numarası ve biniş durağına kalan dakikayla sıralanır (20 sn'de bir yenilenir), tüm araçları haritada görünür (biniş durağına
 yaklaşanlar turuncu halkalı). Aktarmalı rotada her otobüs bacağı kendi durağı için ayrı çalışır. Canlı araç yoksa planlı
 kalkışlar gösterilir. Uç nokta: `GET /api/yaklasan` (docs/schema.md).
 
