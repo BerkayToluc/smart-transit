@@ -35,6 +35,15 @@ def _sqlite_fk_ac(dbapi_baglanti, _kayit):
     dbapi_baglanti.execute("PRAGMA foreign_keys=ON")
 
 
+@pytest.fixture(autouse=True)
+def _iett_devre_kesici_sifirla():
+    """İETT devre kesicisi (app/live.py) testler arasında açık kalmasın."""
+    from app import live
+    live.devre_sifirla()
+    yield
+    live.devre_sifirla()
+
+
 # --- Sahte İETT servisi -------------------------------------------------------
 # hat kodu -> araç listesi. Testler kendi hat kodlarını kullanır (önbellek çakışmasın).
 IETT_ARACLARI: dict[str, list[dict]] = {}

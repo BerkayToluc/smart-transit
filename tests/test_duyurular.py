@@ -93,6 +93,31 @@ def test_etap_icin_eslesen_sefer_iptali_once_gelir_digerleri_sinirli():
     assert z[0]["time"] == "22:00" or abs(duyurular._saat_sn(z[0]["time"]) - 22 * 3600) <= abs(duyurular._saat_sn(z[-1]["time"]) - 22 * 3600)   # saate en yakın önce
 
 
+def test_baglanti_hatasinda_yeniden_deneme_araligi_uzar(monkeypatch):
+    cagri = []
+
+    def kopuk(*a, **k):
+        cagri.append(1)
+        raise requests.ConnectTimeout("bağlantı zaman aşımı")
+
+    duyurular.yenile_gerekirse(kopuk, arka_plan=False)
+    assert len(cagri) == 1 and duyurular._durum["bekle"] == duyurular.BAGLANTI_HATA_SN
+    t0 = duyurular.time.monotonic()
+    monkeypatch.setattr(duyurular.time, "monotonic", lambda: t0 + duyurular.HATA_SN + 5)          # 1 dk sonra: bağlantı hatasında hâlâ beklenir
+    duyurular.yenile_gerekirse(kopuk, arka_plan=False)
+    assert len(cagri) == 1
+    monkeypatch.setattr(duyurular.time, "monotonic", lambda: t0 + duyurular.BAGLANTI_HATA_SN + 5)
+    duyurular.yenile_gerekirse(kopuk, arka_plan=False)
+    assert len(cagri) == 2
+    duyurular.sifirla()
+
+    def yavas(*a, **k):
+        raise requests.ReadTimeout("okuma zaman aşımı")                  # servise ulaşıldı: kısa aralık
+
+    duyurular.yenile_gerekirse(yavas, arka_plan=False)
+    assert duyurular._durum["bekle"] == duyurular.HATA_SN
+
+
 def test_yenileme_basari_hata_araligi_ve_bayat_veri(monkeypatch):
     cagri = []
 

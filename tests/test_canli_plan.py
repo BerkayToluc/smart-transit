@@ -149,6 +149,7 @@ def test_iett_hizli_mod_tek_deneme(monkeypatch):
     assert cagri == [live.HIZLI_ZAMAN_ASIMI]                         # tek deneme, kısa zaman aşımı
     iett_cache.clear()
     cagri.clear()
+    live.devre_sifirla()                                             # bağlantı hatası devre kesiciyi açar (ayrı test): normal modu ayrıca sına
     live.iett_durum("HZ2")
     assert len(cagri) == live.SOAP_DENEME                            # normal mod: yeniden denemeli
 
