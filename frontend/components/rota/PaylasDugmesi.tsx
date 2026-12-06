@@ -51,7 +51,7 @@ export default function PaylasDugmesi({ baslik, konumumGizli }: Props) {
       <button
         type="button"
         onClick={() => void paylas()}
-        className="inline-flex items-center gap-1.5 rounded-full border border-cizgi bg-yuzey px-3 py-1.5 text-[13px] font-semibold text-murekkep transition-colors hover:bg-yuzey-2"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-cizgi bg-yuzey px-3 py-1.5 md:min-h-0 text-[13px] font-semibold text-murekkep transition-colors hover:bg-yuzey-2"
       >
         <Paylas className="text-base text-bogaz" /> {t.paylas.dugme}
       </button>

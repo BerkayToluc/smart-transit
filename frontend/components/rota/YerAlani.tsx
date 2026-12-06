@@ -55,10 +55,12 @@ interface Props {
   onDeger: (metin: string) => void;
   onSecim: (nokta: Nokta | null) => void;
   konumumDestegi?: boolean;
+  /** Telefon klavyesindeki Enter tuşu: "next" (sonraki alana geç) ya da "go" (ara) */
+  enterTusu?: "next" | "go";
   onKonumum?: () => void;
 }
 
-export default function YerAlani({ secili, nokta, id, etiket, yerTutucu, deger, googleHazir, onDeger, onSecim, konumumDestegi, onKonumum }: Props) {
+export default function YerAlani({ secili, nokta, id, etiket, yerTutucu, deger, googleHazir, onDeger, onSecim, konumumDestegi, onKonumum, enterTusu }: Props) {
   const ac = useRef<google.maps.places.Autocomplete | null>(null);
   const { t } = useDil();
   const yerler = useYerler();
@@ -119,6 +121,9 @@ export default function YerAlani({ secili, nokta, id, etiket, yerTutucu, deger, 
       type="text"
       value={deger}
       autoComplete="off"
+      autoCorrect="off"
+      spellCheck={false}
+      enterKeyHint={enterTusu}
       placeholder={yerTutucu}
       aria-label={etiket}
       onFocus={() => {
@@ -140,7 +145,7 @@ export default function YerAlani({ secili, nokta, id, etiket, yerTutucu, deger, 
         // Öneri listesine tıklanırsa önce blur gelir; kısa bekleyip seçim olmadıysa metni çöz
         bekleyen.current = setTimeout(() => void metniCoz(), 350);
       }}
-      className="h-12 w-full min-w-0 rounded-xl bg-transparent pl-1 pr-2 text-[15px] font-medium text-murekkep outline-none placeholder:text-murekkep-3"
+      className="h-12 w-full min-w-0 rounded-xl bg-transparent pl-1 pr-2 text-[16px] font-medium text-murekkep outline-none placeholder:text-murekkep-3 md:text-[15px]"
     />
   );
 
@@ -205,7 +210,7 @@ export default function YerAlani({ secili, nokta, id, etiket, yerTutucu, deger, 
           onClick={onKonumum}
           aria-label={t.yer.konumumuKullan}
           title={t.yer.konumumuKullan}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-xl text-bogaz transition-colors hover:bg-yuzey-2"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-xl text-bogaz transition-colors hover:bg-yuzey-2"
         >
           <Konum />
         </button>

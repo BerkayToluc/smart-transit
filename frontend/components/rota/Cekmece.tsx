@@ -57,6 +57,13 @@ export default function Cekmece({ children, onOlcu }: { children: React.ReactNod
   return (
     <aside
       aria-label={t.cekmece.etiket}
+      onFocus={(e) => {
+        // Telefonda bir yazı alanına odaklanınca çekmece en yüksek duruşa açılır: klavye açılınca Google'ın öneri listesi (alanın altında açılır)
+        // klavyenin altında kalmasın, alan ve öneriler görünür alana sığsın.
+        if (mobil && e.target instanceof HTMLInputElement && ["text", "search", "datetime-local"].includes(e.target.type)) {
+          setAdim(ORANLAR.length - 1);
+        }
+      }}
       className="fixed inset-x-0 bottom-0 z-30 flex flex-col rounded-t-[28px] bg-sis shadow-[var(--gol)] md:inset-y-0 md:left-0 md:right-auto md:w-[26rem] md:rounded-none md:!h-auto"
       style={{ height: mobil ? yukseklik : undefined, transition: surukle == null ? "height 260ms cubic-bezier(0.2,0.7,0.2,1)" : "none" }}
     >
@@ -71,8 +78,10 @@ export default function Cekmece({ children, onOlcu }: { children: React.ReactNod
           type="button"
           aria-label={t.cekmece.surukle}
           onClick={() => setAdim((a) => (a + 1) % ORANLAR.length)}
-          className="h-1.5 w-12 rounded-full bg-cizgi"
-        />
+          className="grid h-8 w-24 place-items-center"
+        >
+          <span className="h-1.5 w-12 rounded-full bg-cizgi" />
+        </button>
       </div>
       {children}
     </aside>

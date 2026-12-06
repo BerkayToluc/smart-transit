@@ -1,36 +1,89 @@
 # SmartTransit
 
-İstanbul için canlı otobüs takibi ve durak bazlı varış tahmini. Hedef: otobüs, metro,
-tramvay, metrobüs ve vapuru birleştiren aktarmalı rota planlayıcı (yol haritası için
-[issue listesine](../../issues) bakın).
+**İstanbul'da nasıl giderim?** Metro, tramvay, Marmaray, vapur, metrobüs ve otobüsü tek aramada birleştiren, aktarmalı rota planlayıcı.
 
-## Yapı
+[![CI](https://github.com/BerkayToluc/smart-transit/actions/workflows/ci.yml/badge.svg)](https://github.com/BerkayToluc/smart-transit/actions/workflows/ci.yml)
 
-| Klasör / dosya | Ne işe yarıyor |
-|---|---|
-| `main.py` | FastAPI uygulamasının giriş noktası (`uvicorn main:app`): router'ları bağlar. Eski betikler için `Hat`, `Durak`, `SessionLocal` gibi adları yeniden dışa aktarır |
-| `app/db.py` | Veritabanı bağlantısı, modeller (`Hat`, `Durak`, `Guzergah`, ...), `get_db` |
-| `app/catalog.py` | `/`, `/api/hatlar`, `/api/duraklar`, `/api/guzergah` |
-| `app/live.py` | İETT canlı araç konumu ve durak bazlı varış tahmini (`/api/canli-otobus`, `/api/moovit`) |
-| `app/nearest.py` | `/api/en-yakin-durak` |
-| `app/gtfs_admin.py` | GTFS aktarım uç noktaları (`/api/admin/*`) ve metin/koordinat düzeltme yardımcıları |
-| `app/utils.py` | Ortak yardımcılar (mesafe hesabı) |
-| `app/gtfs/` | Çok modlu GTFS şeması (`gtfs_*` tabloları), okuyucu, mod eşleme, yükleyici ve planlama kuralları; bkz. `docs/schema.md` |
-| `docs/` | Veri kaynakları (`veri-kaynaklari.md`) ve şema (`schema.md`) |
-| `data/` | Elle tanımlı veri (Marmaray çizelge kuralları: `marmaray.json`) |
-| `frontend/` | Next.js arayüzü (harita, hat arama, yaklaşan araçlar) |
-| `routes.csv`, `stops.csv`, `trips.csv` | İETT GTFS verisinin bir kısmı (`;` ile ayrılmış, karakterleri bozuk, bkz. `main.py` içindeki düzeltme yardımcıları) |
-| `gtfs_*.py`, `hat_ekleyici.py`, `veri_yukle.py` | Tek seferlik veri yükleme betikleri (aşağıdaki uyarıya bakın) |
-| `tests/` | Otomatik testler (`pytest`). Gerçek veritabanına ve İETT'ye dokunmaz |
-| `scripts/` | `build_gtfs.py` (GTFS indirme/yükleme/rapor) ve İETT servislerini yoklamak için deneme betikleri (test değil); kök klasörden çalıştırın |
+**Canlı demo:** <https://smart-transit-alpha.vercel.app>
 
-## Gereksinimler
-- Python 3.12 veya üzeri
-- Node.js 22 veya üzeri
-- Bir Neon.tech (PostgreSQL) veritabanı
-- Google Maps JavaScript API anahtarı (Maps JavaScript, Places ve Directions API'leri açık olmalı)
+> **English:** SmartTransit is a multimodal journey planner for Istanbul (bus, metrobus, metro, tram, funicular, Marmaray, ferry).
+> It runs its own RAPTOR-based router in Python (FastAPI) over official timetable data, with a Next.js / React front end.
+> Live bus positions work locally but are disabled in the hosted demo, because the Istanbul open-data API does not accept connections from foreign cloud IPs.
 
-## Kurulum
+---
+
+## Neler yapıyor
+
+- **Aktarmalı rota planlama:** altı ulaşım modunu birleştirir. Başlangıç ve varış noktası, kalkış ya da varış saati, "en hızlı / az aktarma / az yürüme" tercihleri.
+- **Zaman şeridi:** her seçenek, süresine orantılı renkli bir şerit olarak gösterilir. Hangi seçeneğin daha kısa olduğu bir bakışta anlaşılır.
+- **Adım adım yol tarifi:** hangi duraktan binileceği, kaç durak gidileceği, nerede inileceği, yürüme süreleri.
+- **Gerçekçi aktarmalar:** durakları ve istasyonları birbirine bağlayan yürüme kenarları (Yenikapı, Üsküdar, Kadıköy, Sirkeci, Karaköy ve diğerleri).
+- **Resmî tatil takvimi:** hafta içine denk gelen resmî tatillerde Pazar tarifesi uygulanır.
+- **Durak sayfası ve yaklaşan seferler:** bir durağa uğrayan hatlar ve bir sonraki kalkışlar.
+- **Hat duyuruları (İETT):** güzergah değişikliği ve sefer iptali uyarıları, ilgili seçenekte rozet ve açılır kutu olarak görünür.
+- **Arayüz:** Türkçe/İngilizce, açık/koyu tema, telefonda sürüklenebilir alt çekmece, ana ekrana eklenebilir uygulama (PWA), klavye ile gezinme.
+
+## Canlı otobüs bilgisi hakkında
+
+İETT'nin canlı araç konumu servisiyle çalışan bir katman vardır: otobüslerin haritada anlık konumu, durağa kaç dakika kaldığı ve tarifeye göre gecikme.
+
+- **Yerelde (Türkiye IP'sinden) çalışır.**
+- **Yayındaki demoda kapalıdır.** `api.ibb.gov.tr` yurt dışı bulut sunucularından (Google Cloud ve AWS'den denendi) bağlantı kabul etmiyor. Bu durumda uygulama tarifeye düşer. Servis erişilemez olunca bir **devre kesici** (`app/live.py`) 10 dakika boyunca İBB'ye istek atmayı bırakır, böylece rota hesaplaması beklemez.
+- İETT canlı servisi saatte 100 isteğe sınırlıdır (servis dokümanı); yoğun kullanımda sunucu tarafında önbellek ve hata bekleme süreleri bunu gözetir.
+
+## Veri kaynakları ve doğruluk
+
+Gösterilen saatler **planlı tarifedir**, anlık gerçekleşen sefer değildir. Veriler resmî kaynaklardan gelir:
+
+| Mod | Kaynak | Not |
+|---|---|---|
+| Otobüs, metrobüs | İBB Açık Veri Portalı, İETT GTFS (Nisan 2026) | Ana kaynak; 150 binin üzerinde sefer |
+| Metro, tramvay, füniküler | İBB Açık Veri Portalı (Metro İstanbul beslemesi) | Eski bir besleme; sıklık bazlı |
+| T5, M5 (Sultanbeyli), M4 (Sabiha Gökçen) | Metro İstanbul resmî tarifeleri (elle tanımlı) | Hafta içi saatler tarifeden; hafta sonu yaklaşık |
+| M11 | Elle tanımlı | Sıklık ve süreler yaklaşıktır |
+| Marmaray | TCDD resmî tarifesi (Mayıs 2026) | Elle tanımlı |
+| Vapur | Şehir Hatları 2026-2027 kış tarifesi | Elle tanımlı; yalnızca Şehir Hatları |
+| Hat çizgileri | İETT güzergah verisi, OpenStreetMap | Raylı çizgiler OSM'den |
+| Resmî tatiller | Resmî takvim | 2026 ve 2027 |
+
+**Bilinen sınırlar (dürüstçe):**
+
+- Veri bir anlık görüntüdür. İETT'nin sonradan yaptığı tarife değişiklikleri yansımayabilir.
+- İETT'nin GTFS beslemesinde bazı hatlarda yalnızca uç durakların saati vardır; aradaki duraklar sıraya göre doldurulur. Uzun ve seyrek duraklı bazı hatlarda ara durak saatleri tam gerçeği yansıtmayabilir.
+- T5/M5/M4 hafta sonu sıklıkları sefer sayısından yaklaşık hesaplanmıştır.
+- Metro hatlarının bir kısmı eski beslemeden gelir, güncel sıklıkla birebir uyuşmayabilir.
+- Vapurda yalnızca Şehir Hatları vardır; deniz otobüsü ve özel işletmeler kapsam dışıdır. Bayram arifeleri ve idari izin günleri modellenmemiştir.
+
+Ayrıntılı kaynak, kural ve varsayım listesi: [`docs/veri-kaynaklari.md`](docs/veri-kaynaklari.md).
+
+## Nasıl çalışıyor
+
+```mermaid
+flowchart LR
+    K[Tarayıcı] --> V[Next.js 16 / React 19<br/>Vercel]
+    V -->|REST| A[FastAPI<br/>Google Cloud Run]
+    A --> G[(Bellekteki rota grafı<br/>graf.pkl)]
+    A -.->|yerelde| I[İETT canlı servis]
+    A --> N[(Neon PostgreSQL)]
+    V --> M[Google Maps JS]
+```
+
+- **Rota motoru** (`app/routing/`): saf Python **RAPTOR** algoritması. Duraklar, seferler ve yürüme aktarmaları bellekte bir grafta tutulur; sorgu yaklaşık 1 saniyede cevaplanır. Seçenekler genelleştirilmiş maliyetle (süre, bekleme, aktarma, yürüme) sıralanır.
+- **Veri hattı** (`app/gtfs/`, `scripts/`): GTFS beslemelerini okur, karakter bozukluklarını düzeltir, elle tanımlı beslemeleri (Marmaray, T5, M5, M4, M11, vapur) GTFS'e çevirir, aktarma noktalarını üretir ve grafı önbelleğe yazar.
+- **Arka uç:** FastAPI. Hız sınırı, CORS ayarı ve yönetici anahtarı (`app/guvenlik.py`), sağlık denetimi (`/health`).
+- **Ön yüz:** Next.js 16, React 19, Tailwind 4. İstemci tarafı çok dilli yapı (TR/EN), tema, PWA.
+
+## Mühendislik notları
+
+- **Testler:** 497 backend testi (`pytest`) ve 25 ön yüz testi (Node'un yerleşik test çalıştırıcısı). Testler gerçek veritabanına ya da İETT'ye dokunmaz.
+- **Altın rota testleri:** 12 gerçek İstanbul çifti için önceden kaydedilmiş rota sonuçlarıyla karşılaştırma (`tests/altin/`). Veri ya da algoritma değişince süre ve araç sırası farkları görünür olur.
+- **Mutasyon kontrolü:** kritik mantıklar (tatil günü seçimi, duyuru eşleşmesi, devre kesici gibi) kodu bozunca testlerin düştüğü doğrulanarak yazıldı.
+- **Dayanıklılık:** dış servis çağrılarında zaman aşımı, sınırlı yeniden deneme, hata önbelleği ve devre kesici. Servis yokken rota planı çalışmaya devam eder.
+- **CI:** her push ve pull request'te lint, testler ve `next build` (GitHub Actions).
+
+## Yerelde çalıştırma
+
+Gereksinimler: Python 3.12+, Node.js 22+, bir Neon.tech (PostgreSQL) veritabanı, Google Maps JavaScript API anahtarı (Maps JavaScript ve Places açık olmalı).
 
 ### 1) Ayar dosyaları
 Gizli bilgiler koda yazılmaz, `.env` dosyalarından okunur. İkisi de git'e eklenmez.
@@ -42,9 +95,17 @@ cp frontend/.env.example frontend/.env.local
 Windows PowerShell'de `cp` yerine `Copy-Item` da kullanılabilir.
 
 - `.env` içinde `DATABASE_URL` değerini doldurun (Neon panelindeki bağlantı adresi).
-- `frontend/.env.local` içinde `DATABASE_URL`, `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` ve gerekirse `NEXT_PUBLIC_API_URL` değerlerini doldurun.
+- `frontend/.env.local` içinde `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` ve gerekirse `NEXT_PUBLIC_API_URL` değerlerini doldurun.
 
-### 2) Backend
+### 2) Rota verisi
+Rota grafı için GTFS verisi bir kez hazırlanır (**kendi bilgisayarınızda**; İBB portalı bulut sunucularından açılmıyor):
+
+```bash
+python scripts/build_gtfs.py hepsi iett ibb marmaray --hedef sqlite:///gtfs_data/gtfs.db
+```
+Elle tanımlı beslemeler, aktarma noktaları ve graf önbelleği için adımlar [`docs/veri-kaynaklari.md`](docs/veri-kaynaklari.md) ve [`docs/schema.md`](docs/schema.md) içinde.
+
+### 3) Arka uç
 ```bash
 python -m venv venv
 ```
@@ -55,9 +116,8 @@ pip install -r requirements.txt
 ```bash
 uvicorn main:app --port 8000
 ```
-Açılışta `Veritabanı bağlandı ve tablolar oluşturuldu` yazısını görmelisiniz.
 
-### 3) Frontend
+### 4) Ön yüz
 ```bash
 cd frontend
 ```
@@ -67,40 +127,54 @@ npm install
 ```bash
 npm run dev
 ```
-Tarayıcıda <http://localhost:3000> adresini açın. Backend adresi varsayılan olarak
-`http://localhost:8000`; başka bir adres için `NEXT_PUBLIC_API_URL` kullanın
-(değiştirdikten sonra `npm run dev` yeniden başlatılmalı).
+Tarayıcıda <http://localhost:3000> adresini açın. Arka uç adresi varsayılan olarak `http://localhost:8000`; başka bir adres için `NEXT_PUBLIC_API_URL` kullanın (değiştirince `npm run dev` yeniden başlatılmalı).
 
-## Geliştirme
+### Testler
 ```bash
 pip install -r requirements-dev.txt
 ```
 ```bash
 pytest
 ```
-Testler geçici bir SQLite veritabanı ve sahte İETT yanıtı kullanır; `.env` dosyanıza veya
-canlı veritabanına dokunmaz.
 ```bash
-ruff check --select E9,F63,F7,F82 .
+cd frontend && npm test
 ```
-```bash
-cd frontend && npm run build
-```
-Aynı kontrolleri GitHub Actions (`.github/workflows/ci.yml`) her push ve pull request'te çalıştırır.
 
-## Toplu taşıma verisini indirme ve yükleme
-İBB Açık Veri Portalı'ndan GTFS verisini indirip yüklemek için (**kendi bilgisayarınızda**, portal bulut
-sunucularından açılmıyor; ayrıntı: `docs/schema.md`):
-```bash
-python scripts/build_gtfs.py hepsi iett ibb marmaray --hedef sqlite:///gtfs_data/gtfs.db
-python scripts/build_gtfs.py hatlar ibb marmaray --hedef sqlite:///gtfs_data/gtfs.db   # hat/süre özeti
-```
-Marmaray portaldan inmez: çizelgesi `data/marmaray.json`'daki kurallardan üretilir.
-`--hedef` yazmazsanız `.env`'deki canlı veritabanı kullanılır ve `--evet` istenir.
+## Yayın
 
-## Veri yükleme betikleri hakkında uyarı
-`gtfs_yukle.py` ve `veri_yukle.py`, çalıştırıldığında `DATABASE_URL`'in gösterdiği veritabanında
-`hatlar`, `duraklar` ve `otobusler` tablolarını **siler** (`DROP TABLE ... CASCADE`) ve yeniden kurar.
-Gerçek verinin bulunduğu veritabanına karşı çalıştırmayın. Hat bazlı güvenli aktarım için
-`main.py` içindeki `/api/admin/gtfs-aktar/{hat_kodu}` uç noktası kullanılabilir.
-Bu betikler `from main import ...` kullandığı için proje kök klasöründen çalıştırılmalıdır.
+Ön yüz Vercel'de, arka uç Google Cloud Run'da çalışır. Adımlar, ücret korumaları (bütçe uyarısı, tek örnek, otomatik imaj temizliği) ve bilinen sınırlar: [`docs/yayin.md`](docs/yayin.md).
+
+## Dosya yapısı
+
+| Klasör / dosya | Ne işe yarıyor |
+|---|---|
+| `main.py` | FastAPI giriş noktası (`uvicorn main:app`): router'ları bağlar |
+| `app/routing/` | RAPTOR rota motoru, graf, aktarma ve maliyet hesabı |
+| `app/plan_api.py` | `/api/plan`: rota isteği, canlı bilgi ve duyuruların eklenmesi |
+| `app/gtfs/` | GTFS şeması, okuyucu, mod eşleme, elle tanımlı besleme çevirileri |
+| `app/live.py`, `app/yaklasan.py`, `app/canli_plan.py` | İETT canlı araç konumu, varış tahmini, devre kesici |
+| `app/duyurular.py` | İETT hat duyuruları (arka plan önbelleği) |
+| `app/tatil.py` | Resmî tatil takvimine göre tarife günü |
+| `app/guvenlik.py`, `app/saglik.py` | Hız sınırı, CORS, yönetici anahtarı; `/health` |
+| `data/` | Elle tanımlı veri: Marmaray, T5, M5/M4 uzatmaları, M11, vapur, metro tarifeleri, tatiller, raylı hat çizgileri |
+| `frontend/` | Next.js arayüzü (`components/rota/`, `lib/`) |
+| `scripts/` | Veri hazırlama ve yoklama betikleri (`build_gtfs.py`, `rayli_cizgi.py`, `altin_kaydet.py`, ...) |
+| `tests/` | Otomatik testler |
+| `docs/` | Veri kaynakları, şema, arayüz, yayın rehberi, özellik belirtimleri (`spec/`) |
+
+## Dokümantasyon
+
+- [Veri kaynakları ve bulgular](docs/veri-kaynaklari.md)
+- [Veri şeması ve API](docs/schema.md)
+- [Arayüz](docs/arayuz.md)
+- [Yayın rehberi](docs/yayin.md)
+
+## Veri atıfları
+
+- Toplu taşıma verisi: [İBB Açık Veri Portalı](https://data.ibb.gov.tr) ve ilgili işletmelerin yayımladığı tarifeler.
+- Raylı hat çizgileri: © OpenStreetMap katkıda bulunanları (ODbL).
+- Harita: Google Maps.
+
+## Uyarı: eski veri yükleme betikleri
+
+Kök klasördeki `gtfs_yukle.py` ve `veri_yukle.py`, çalıştırıldığında `DATABASE_URL`'in gösterdiği veritabanında `hatlar`, `duraklar` ve `otobusler` tablolarını **siler** ve yeniden kurar. Gerçek verinin bulunduğu veritabanına karşı çalıştırmayın. Bu betikler `from main import ...` kullandığı için proje kök klasöründen çalıştırılmalıdır.
