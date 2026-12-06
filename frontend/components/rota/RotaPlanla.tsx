@@ -284,16 +284,16 @@ export default function RotaPlanla() {
       </HaritaHataSiniri>
       <Cekmece onOlcu={setOlcu}>
         <div className="kaydir flex-1 overflow-y-auto pb-6" >
-          <header className="flex items-start justify-between gap-3 px-5 pb-1 pt-1 md:pt-8">
+          <header className="flex flex-wrap items-start justify-between gap-x-2 gap-y-2 px-5 pb-1 pt-1 md:pt-8">
             <div className="min-w-0">
-            <h1 className="font-display flex items-center gap-2.5 text-[1.7rem] font-extrabold leading-none text-murekkep">
+            <h1 className="font-display flex items-center gap-2 whitespace-nowrap text-[1.375rem] font-extrabold leading-none text-murekkep md:gap-2.5 md:text-[1.7rem]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo.svg" alt="" aria-hidden="true" width={36} height={36} className="h-9 w-9 shrink-0 rounded-[10px]" />
+              <img src="/logo.svg" alt="" aria-hidden="true" width={36} height={36} className="h-7 w-7 shrink-0 rounded-[8px] md:h-9 md:w-9 md:rounded-[10px]" />
               SmartTransit
             </h1>
             <p className="mt-1.5 hidden text-[15px] text-murekkep-2 md:block">{t.planla.slogan}</p>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
               <DilSecici />
               <TemaSecici />
             </div>
