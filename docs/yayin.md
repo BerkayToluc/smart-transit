@@ -51,6 +51,17 @@ gcloud run deploy smarttransit-api `
 ## 3. Ücret korumaları
 - **Bütçe uyarısı:** Console → Billing → Budgets & alerts → `My Maps Billing Account` için 1 USD bütçe, %50/%100 e-posta uyarısı. (Uyarı harcamayı durdurmaz, haber verir.)
 - **Depolama (Artifact Registry, ücretsiz 0,5 GiB/ay/hesap):** her dağıtım yeni imaj bırakır. Eskileri temizleyin: Console → Artifact Registry → `cloud-run-source-deploy` → yalnızca son imajı tutun (ya da bir temizlik politikası kurun). İmaj boyutu 0,5 GiB'ı aşarsa aşan kısım GiB başına ayda yaklaşık 0,10 USD.
+- **Otomatik imaj temizliği:** depoya "yalnızca en yeni imajı tut" kuralı konur (bir kez), böylece eski imajlar kendiliğinden silinir:
+  ```bash
+  cat > ~/temizlik.json <<'E'
+  [
+    {"name": "en-yeni-imaji-tut", "action": {"type": "Keep"}, "mostRecentVersions": {"keepCount": 1}},
+    {"name": "gerisini-sil", "action": {"type": "Delete"}, "condition": {"tagState": "any"}}
+  ]
+  E
+  gcloud artifacts repositories set-cleanup-policies cloud-run-source-deploy --location=europe-west1 --policy=$HOME/temizlik.json --no-dry-run
+  ```
+  Kural günde bir çalışır; geri dönülecek eski imaj tutulmaz (deneme projesi için kabul edildi). Gözlenen imaj boyutu: yaklaşık 182 MB (`graf.pkl` + `guzergah.pkl` dahil).
 - Hız sınırı (`app/guvenlik.py`) ve `--max-instances 1` zaten kötüye kullanımı sınırlar.
 
 ## 4. Yayında denenecekler
