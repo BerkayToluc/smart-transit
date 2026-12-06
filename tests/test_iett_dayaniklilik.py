@@ -101,3 +101,51 @@ def test_aktif_arac_yok_ile_servis_yok_ayri(client, monkeypatch, hizli):
     monkeypatch.setattr(live.requests, "post", coktu)
     j = client.get("/api/canli-otobus/AY2").json()
     assert j["servis_erisilemiyor"] is True and j["araclar"] == []
+
+
+def test_devre_kesici_baglanti_hatasinda_acilir_diger_hatlar_beklemez_sure_dolunca_yeniden_denenir(monkeypatch, hizli):
+    cagri = []
+
+    def post(*a, **k):
+        cagri.append(1)
+        raise requests.ConnectTimeout("bağlantı zaman aşımı")           # İBB bulut IP'sine bağlanmıyor
+
+    monkeypatch.setattr(live.requests, "post", post)
+    assert live.iett_durum("DK1", hizli=True)["erisilemiyor"] is True
+    assert len(cagri) == 1
+    for hat in ("DK2", "DK3", "DK4"):                                   # başka hatlar da ağa çıkmadan anında "erişilemiyor"
+        assert live.iett_durum(hat, hizli=True)["erisilemiyor"] is True
+    assert len(cagri) == 1
+    t0 = live.time.monotonic()
+    monkeypatch.setattr(live.time, "monotonic", lambda: t0 + live.DEVRE_SN - 5)
+    live.iett_durum("DK5", hizli=True)
+    assert len(cagri) == 1                                              # süre dolmadı
+    monkeypatch.setattr(live.time, "monotonic", lambda: t0 + live.DEVRE_SN + 5)
+    live.iett_durum("DK6", hizli=True)
+    assert len(cagri) == 2                                              # süre doldu: yeniden denendi (hâlâ başarısız -> devre yeniden açılır)
+    live.iett_durum("DK7", hizli=True)
+    assert len(cagri) == 2
+
+
+def test_devre_kesici_yanit_hatasinda_ve_okuma_zaman_asiminda_acilmaz_basarida_kapanir(monkeypatch, hizli):
+    cagri = []
+
+    def okuma(*a, **k):
+        cagri.append(1)
+        raise requests.ReadTimeout("okuma zaman aşımı")                  # servise ulaşıldı ama yavaş: devre açılmaz
+
+    monkeypatch.setattr(live.requests, "post", okuma)
+    live.iett_durum("DK8", hizli=True)
+    live.iett_durum("DK9", hizli=True)
+    assert len(cagri) == 2
+
+    class Bozuk:
+        text = "<<>>"
+
+        def raise_for_status(self):
+            pass
+
+    monkeypatch.setattr(live.requests, "post", lambda *a, **k: Bozuk())
+    live.iett_durum("DK10", hizli=True)                                   # bozuk yanıt: devre açılmaz
+    monkeypatch.setattr(live.requests, "post", lambda *a, **k: Yanit([{"kapino": "Z1"}]))
+    assert live.iett_durum("DK11", hizli=True)["araclar"] == [{"kapino": "Z1"}]

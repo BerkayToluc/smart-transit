@@ -134,7 +134,21 @@ iett_son = {"ok": None, "an": None}          # son canlı veri denemesinin sonuc
 
 
 class IettHatasi(Exception):
-    """İETT SOAP servisine ulaşılamadı ya da yanıt çözülemedi."""
+    """İETT SOAP servisine ulaşılamadı ya da yanıt çözülemedi. `baglanti`: hata bağlantı düzeyindeydi (zaman aşımı/ağ engeli), yanıt hatası değil."""
+    baglanti = False
+
+
+# DEVRE KESİCİ: İBB bazı bulut IP'lerine bağlanmıyor (bağlantı zaman aşımı; Cloud Run'da görüldü). Her istek bağlantı zaman aşımını bekleyip
+# rota planını 2-4 sn geciktirmesin ve İBB'ye boşuna istek gitmesin diye, bağlantı düzeyinde hata alınınca servis DEVRE_SN boyunca denenmez.
+# Süre dolunca bir sonraki istek servisi yeniden dener (başarırsa devre kapanır, başarısızsa süre yeniden başlar). Yanıt hataları (HTTP 5xx, bozuk XML) devreyi açmaz.
+DEVRE_SN = 600
+_devre = {"bitis": 0.0}
+
+
+def devre_sifirla() -> None:
+    """Testler için."""
+    with _iett_kilit:
+        _devre["bitis"] = 0.0
 
 
 def _iett_istegi(hat_kodu: str, deneme: int = SOAP_DENEME, zaman_asimi=SOAP_ZAMAN_ASIMI) -> list:
@@ -165,7 +179,9 @@ def _iett_istegi(hat_kodu: str, deneme: int = SOAP_DENEME, zaman_asimi=SOAP_ZAMA
         except (requests.RequestException, ConnectionError, TimeoutError, ET.ParseError, ValueError) as e:
             son_hata = e
             logger.warning("İETT SOAP hatası (hat %s, deneme %d/%d): %r", hat_kodu, sira + 1, deneme, e)
-    raise IettHatasi(str(son_hata))
+    hata = IettHatasi(str(son_hata))
+    hata.baglanti = isinstance(son_hata, requests.ConnectionError)      # ConnectTimeout de buna dahil; ReadTimeout değil
+    raise hata
 
 
 def iett_durum(hat_kodu: str, hizli: bool = False) -> dict:
@@ -177,11 +193,21 @@ def iett_durum(hat_kodu: str, hizli: bool = False) -> dict:
         yas = time.monotonic() - kayit["an"]
         if yas < (HATA_ONBELLEK_SN if kayit["erisilemiyor"] else BASARI_ONBELLEK_SN):
             return kayit
+    with _iett_kilit:
+        devre_acik = time.monotonic() < _devre["bitis"]
+    if devre_acik:
+        return {"araclar": [], "erisilemiyor": True, "an": time.monotonic()}      # ağa hiç çıkılmaz, bekleme yok
     try:
         araclar = _iett_istegi(hat_kodu, 1, HIZLI_ZAMAN_ASIMI) if hizli else _iett_istegi(hat_kodu)
         kayit = {"araclar": araclar, "erisilemiyor": False, "an": time.monotonic()}
-    except IettHatasi:
+        with _iett_kilit:
+            _devre["bitis"] = 0.0
+    except IettHatasi as e:
         kayit = {"araclar": [], "erisilemiyor": True, "an": time.monotonic()}
+        if e.baglanti:
+            with _iett_kilit:
+                _devre["bitis"] = time.monotonic() + DEVRE_SN
+            logger.warning("İETT'ye bağlanılamıyor; %d sn boyunca denenmeyecek (devre kesici)", DEVRE_SN)
     iett_son.update(ok=not kayit["erisilemiyor"], an=kayit["an"])
     with _iett_kilit:
         iett_cache[hat_kodu] = kayit

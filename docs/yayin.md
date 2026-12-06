@@ -60,6 +60,7 @@ curl https://smarttransit-api-....run.app/api/plan/durum
 ```
 - `/api/plan/durum` → `hazir: true`; `/health` → `rota_grafi: ok`.
 - **İETT canlı verisi bulut IP'sinden geliyor mu?** İBB portalı bulut IP'lerini engelleyebilir. `curl https://.../api/canli-otobus/34` canlı araç dönüyor mu, sonra `/health`'te `iett` durumuna bakın (`ok` ya da `erisilemiyor`). `erisilemiyor` ise canlı bilgi tarifeye düşer (arayüz bunu zaten gösterir); rota planı çalışmaya devam eder.
+  - **Gerçekleşen durum (Cloud Run, europe-west1):** `api.ibb.gov.tr` bağlantısı zaman aşımına uğruyor (Cloud Shell'den `curl` ile de aynı), yani İBB Google IP'lerini kabul etmiyor. Canlı otobüs konumu ve hat duyuruları yayında çalışmaz; rota planı, tarifeler, vapur/metro çalışır. Her istek zaman aşımını beklemesin diye **devre kesici** vardır (`app/live.py`, `DEVRE_SN` = 10 dk: bağlantı düzeyinde hata alınınca servis denenmez, plan anında tarifeye düşer; duyuru yenilemesi de 10 dk'ya uzar).
 - Vercel adresinden bir rota arayın; ilk istek uyanma süresi yüzünden yavaş olabilir.
 
 ## 5. Güncelleme

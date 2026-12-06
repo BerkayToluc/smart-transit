@@ -30,17 +30,18 @@ NS = "http://tempuri.org/"
 ZAMAN_ASIMI = (3, 6)                 # (bağlanma, okuma) sn
 BASARI_SN = 300                      # başarılı yanıt önbellek süresi
 HATA_SN = 60                         # başarısızlıktan sonra yeniden deneme aralığı
+BAGLANTI_HATA_SN = 600               # servise hiç bağlanılamıyorsa (bulut IP engeli) deneme aralığı
 BAYAT_SN = 3600                      # bundan eski veri hiç kullanılmaz
 EN_COK_SEFER_DUYURUSU = 5            # bir etapta gösterilecek eşleşmeyen sefer iptali sayısı
 SEFER_DESENI = re.compile(r"^\s*(?:(?P<durak>.+?)\s+)?(?:dan|den|tan|ten)\s+saat\s+(?P<saat>\d{1,2}:\d{2})\s+de\s+hareket", re.IGNORECASE)
 KAYIT_DESENI = re.compile(r"(\d{1,2}:\d{2})")
 
 _kilit = threading.Lock()
-_durum: Dict = {"veri": {}, "an": 0.0, "deneme": 0.0, "ok": None, "adet": 0, "yenileniyor": False}
+_durum: Dict = {"veri": {}, "an": 0.0, "deneme": 0.0, "ok": None, "adet": 0, "yenileniyor": False, "bekle": HATA_SN}
 
 
 class DuyuruHatasi(Exception):
-    pass
+    baglanti = False                 # bağlantı düzeyinde hata (zaman aşımı/ağ engeli): yeniden deneme aralığı uzar
 
 
 def _zarf() -> str:
@@ -62,7 +63,9 @@ def indir(http_post=requests.post) -> list:
     except DuyuruHatasi:
         raise
     except (requests.RequestException, ET.ParseError, ValueError) as e:
-        raise DuyuruHatasi(f"{type(e).__name__}: {e}") from e
+        hata = DuyuruHatasi(f"{type(e).__name__}: {e}")
+        hata.baglanti = isinstance(e, requests.ConnectionError)
+        raise hata from e
     if not isinstance(veri, list):
         raise DuyuruHatasi(f"liste değil: {type(veri).__name__}")
     return veri
@@ -97,11 +100,12 @@ def _yenile(http_post=requests.post) -> None:
         ham = indir(http_post)
         veri = duzenle(ham)
         with _kilit:
-            _durum.update(veri=veri, an=time.monotonic(), ok=True, adet=len(ham))
+            _durum.update(veri=veri, an=time.monotonic(), ok=True, adet=len(ham), bekle=HATA_SN)
     except DuyuruHatasi as e:
         logger.warning("İETT duyuruları alınamadı: %s", e)
         with _kilit:
             _durum["ok"] = False
+            _durum["bekle"] = BAGLANTI_HATA_SN if e.baglanti else HATA_SN
     finally:
         with _kilit:
             _durum["deneme"] = time.monotonic()
@@ -114,7 +118,7 @@ def yenile_gerekirse(http_post=requests.post, arka_plan: bool = True) -> None:
         return
     with _kilit:
         simdi = time.monotonic()
-        bekleme = BASARI_SN if _durum["ok"] else HATA_SN
+        bekleme = BASARI_SN if _durum["ok"] else _durum["bekle"]
         if _durum["yenileniyor"] or (_durum["deneme"] and simdi - _durum["deneme"] < bekleme):
             return
         _durum["yenileniyor"] = True
@@ -178,4 +182,4 @@ def durum() -> dict:
 def sifirla() -> None:
     """Testler için."""
     with _kilit:
-        _durum.update(veri={}, an=0.0, deneme=0.0, ok=None, adet=0, yenileniyor=False)
+        _durum.update(veri={}, an=0.0, deneme=0.0, ok=None, adet=0, yenileniyor=False, bekle=HATA_SN)
