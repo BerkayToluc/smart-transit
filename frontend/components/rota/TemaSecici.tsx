@@ -1,18 +1,17 @@
 "use client";
 import { useRef } from "react";
-import { Ay, Gunes, Otomatik } from "@/components/rota/Ikonlar";
+import { Ay, Gunes } from "@/components/rota/Ikonlar";
 import { useDil } from "@/lib/i18n";
-import { useTema, type TemaSecimi } from "@/lib/tema";
+import { useTema } from "@/lib/tema";
 
-const SECENEKLER: { id: TemaSecimi; Ikon: typeof Gunes }[] = [
+const SECENEKLER: { id: "acik" | "koyu"; Ikon: typeof Gunes }[] = [
   { id: "acik", Ikon: Gunes },
-  { id: "sistem", Ikon: Otomatik },
   { id: "koyu", Ikon: Ay },
 ];
 
-/** Açık / sistem / koyu seçici. Radyo grubu: ok tuşlarıyla gezilir, seçili durum ekran okuyucuya bildirilir. */
+/** Açık / koyu seçici. Radyo grubu: ok tuşlarıyla gezilir, seçili durum ekran okuyucuya bildirilir. */
 export default function TemaSecici() {
-  const { secim, sec } = useTema();
+  const { etkin, sec } = useTema();     // seçim kaydı yoksa sistem temasını izler; düğmede gerçekte uygulanan tema seçili görünür
   const { t } = useDil();
   const kapsayici = useRef<HTMLDivElement>(null);
 
@@ -33,7 +32,7 @@ export default function TemaSecici() {
       className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-yuzey-2 p-0.5"
     >
       {SECENEKLER.map(({ id, Ikon }, i) => {
-        const secili = secim === id;
+        const secili = etkin === id;
         const ad = t.tema[id];
         return (
           <button

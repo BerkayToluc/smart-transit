@@ -10,7 +10,7 @@ export const tr = {
     beklenmeyenHata: "Beklenmeyen bir hata oluştu.",
   },
   dil: { etiket: "Dil", tr: "Türkçe", en: "English" },
-  tema: { etiket: "Görünüm teması", acik: "Açık tema", sistem: "Sistem teması", koyu: "Koyu tema" },
+  tema: { etiket: "Görünüm teması", acik: "Açık tema", koyu: "Koyu tema" },
   mod: {
     metro: { ad: "Metro", kisa: "Metro" },
     tram: { ad: "Tramvay", kisa: "Tramvay" },
@@ -157,7 +157,7 @@ export const tr = {
     kapi: "Kapı",
     durakta: "Durakta",
     uzakta: (km: string) => `${km} km uzakta`,
-    servisYok: "Canlı araç verisi (İETT) şu an alınamıyor; aşağıda yalnızca planlı seferler görünür. Biraz sonra tekrar denenir.",
+    servisYok: "Canlı araç verisi (İETT) şu an alınamıyor; planlı seferler gösteriliyor.",
     aracYok: "Seçili hatlarda şu an durağınıza yaklaşan canlı araç yok.",
     planli: (liste: string) => `: planlı kalkış ${liste}`,
     seferYok: ": bugün başka sefer görünmüyor",

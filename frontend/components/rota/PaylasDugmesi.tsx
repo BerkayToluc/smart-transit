@@ -28,7 +28,7 @@ export default function PaylasDugmesi({ baslik, konumumGizli }: Props) {
     const url = window.location.href; // adres çubuğu, plan durumuyla eşitlenmiş bağlantıdır (lib/baglanti.ts)
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title: "smarttransit", text: baslik, url });
+        await navigator.share({ title: "SmartTransit", text: baslik, url });
         return;
       } catch (e) {
         if ((e as Error).name === "AbortError") return; // kullanıcı vazgeçti

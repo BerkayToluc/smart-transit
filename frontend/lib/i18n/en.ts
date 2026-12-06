@@ -10,7 +10,7 @@ export const en: Mesajlar = {
     beklenmeyenHata: "Something went wrong.",
   },
   dil: { etiket: "Language", tr: "Türkçe", en: "English" },
-  tema: { etiket: "Colour theme", acik: "Light theme", sistem: "System theme", koyu: "Dark theme" },
+  tema: { etiket: "Colour theme", acik: "Light theme", koyu: "Dark theme" },
   mod: {
     metro: { ad: "Metro", kisa: "Metro" },
     tram: { ad: "Tram", kisa: "Tram" },
@@ -157,7 +157,7 @@ export const en: Mesajlar = {
     kapi: "Vehicle",
     durakta: "At the stop",
     uzakta: (km: string) => `${km} km away`,
-    servisYok: "Live vehicle data (İETT) is unavailable right now; only scheduled trips are shown below. It will be retried shortly.",
+    servisYok: "Live vehicle data (İETT) is unavailable right now; scheduled trips are shown instead.",
     aracYok: "No live vehicle is approaching your stop on the selected lines right now.",
     planli: (liste: string) => `: scheduled departures ${liste}`,
     seferYok: ": no more trips today",
@@ -185,7 +185,7 @@ export const en: Mesajlar = {
     sonra: "Next",
     simdi: "now",
     canli: "live",
-    baslik: (ad: string) => `${ad}: smarttransit`,
+    baslik: (ad: string) => `${ad}: SmartTransit`,
   },
   yakin: {
     baslik: "Stops near me",
