@@ -157,7 +157,7 @@ export const tr = {
     kapi: "Kapı",
     durakta: "Durakta",
     uzakta: (km: string) => `${km} km uzakta`,
-    servisYok: "Canlı araç verisi (İETT) şu an alınamıyor; aşağıda yalnızca planlı seferler görünür. Biraz sonra tekrar denenir.",
+    servisYok: "Canlı araç verisi (İETT) şu an alınamıyor; planlı seferler gösteriliyor.",
     aracYok: "Seçili hatlarda şu an durağınıza yaklaşan canlı araç yok.",
     planli: (liste: string) => `: planlı kalkış ${liste}`,
     seferYok: ": bugün başka sefer görünmüyor",

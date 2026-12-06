@@ -157,7 +157,7 @@ export const en: Mesajlar = {
     kapi: "Vehicle",
     durakta: "At the stop",
     uzakta: (km: string) => `${km} km away`,
-    servisYok: "Live vehicle data (İETT) is unavailable right now; only scheduled trips are shown below. It will be retried shortly.",
+    servisYok: "Live vehicle data (İETT) is unavailable right now; scheduled trips are shown instead.",
     aracYok: "No live vehicle is approaching your stop on the selected lines right now.",
     planli: (liste: string) => `: scheduled departures ${liste}`,
     seferYok: ": no more trips today",
