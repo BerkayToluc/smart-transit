@@ -20,6 +20,6 @@ test("grupla: eşleşen iptal, hat duyurusu ve başka seferler ayrılır", () =>
 test("yolculukDuyurusu: seviye ve sayı", () => {
   assert.deepEqual(yolculukDuyurusu(yolculuk(etap())), { seviye: null, sayi: 0 });
   assert.deepEqual(yolculukDuyurusu(yolculuk(etap([hat]))), { seviye: "duyuru", sayi: 1 });
-  assert.deepEqual(yolculukDuyurusu(yolculuk(etap([diger]))), { seviye: "duyuru", sayi: 0 });             // yalnızca başka sefer: rozet var, sayı yok
+  assert.deepEqual(yolculukDuyurusu(yolculuk(etap([diger]))), { seviye: null, sayi: 0 });                // yalnızca başka sefer: rozet yok ("0 duyuru" görünmesin)
   assert.deepEqual(yolculukDuyurusu(yolculuk(etap([hat]), etap([iptal, hat]))), { seviye: "iptal", sayi: 3 }); // iki etap: en kötüsü, toplam
 });

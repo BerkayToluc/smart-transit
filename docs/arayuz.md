@@ -62,7 +62,7 @@ Seçili rotanın hemen üstünde **"Canlı otobüsler"** bölümü vardır (önc
 **İETT otobüsü bacağı** (metrobüs hariç) için bir satır ve "Otobüsleri gör" düğmesi içerir. Adım listesindeki bacak da aynı düğmeyi taşır ve
 aynı paneli açar/kapar. Açılınca o bacağın biniş durağından iniş
 durağına giden tüm hatlar çip olarak listelenir (**çoklu seçim** ve **Hepsi**); seçili hatların canlı araçları kapı
-numarası ve biniş durağına kalan dakikayla sıralanır (10 sn'de bir yenilenir), tüm araçları haritada görünür (biniş durağına
+numarası ve biniş durağına kalan dakikayla sıralanır (20 sn'de bir yenilenir), tüm araçları haritada görünür (biniş durağına
 yaklaşanlar turuncu halkalı). Aktarmalı rotada her otobüs bacağı kendi durağı için ayrı çalışır. Canlı araç yoksa planlı
 kalkışlar gösterilir. Uç nokta: `GET /api/yaklasan` (docs/schema.md).
 
@@ -152,5 +152,5 @@ kalkışlar gösterilir. Uç nokta: `GET /api/yaklasan` (docs/schema.md).
 ## Hizmet uyarıları (#28)
 - **Kaynak:** İETT Duyurular servisi (`GetDuyurular_json`, İETT Web Servis Kullanım Dokümanı v1.5 5.1). Gerçek yanıt: `HATKODU`, `HAT`, `TIP` (`Günlük` = güzergah/durak değişikliği, `Sefer` = tek bir seferin iptali), `GUNCELLEME_SAATI` (`Kayit Saati: 16:07`, yalnız saat: bugüne ait), `MESAJ` (büyük harf, Türkçe karakterler bozuk gelebilir: olduğu gibi gösterilir).
 - **Backend (`app/duyurular.py`):** önbellek arka plan iş parçacığında yenilenir (başarıda 5 dk, hatada 1 dk), istek yolunda ağ çağrısı yoktur; servis düşerse eldeki veri (en çok 1 saat) kullanılır, hiç yoksa duyuru gösterilmez. `/api/plan` otobüs/metrobüs etabına `alerts` ekler: `line` (güzergah duyurusu), `trip` (sefer iptali; `trip_match`: duyurudaki durak adı seferin İLK durağıyla ve kalkış saati ±1 dk eşleşirse). `/health` `iett_duyurular`.
-- **Arayüz:** seçenek kartında rozet ("Sefer iptal" kırmızı; "N duyuru" amber; başka seferlerin iptali sayıya girmez), adım listesinde etabın altında açılır duyuru kutusu (`<details>`, eşleşen sefer iptali varsa açık): mesaj metni, İETT kayıt saati ve kaynak. Duyurular yalnız İETT hatları (otobüs, metrobüs) içindir; sıralamaya etkisi yoktur.
+- **Arayüz:** seçenek kartında rozet ("Sefer iptal" kırmızı; "N duyuru" amber; yalnız başka seferlerin iptali varsa rozet yok), adım listesinde etabın altında açılır duyuru kutusu (`<details>`, eşleşen sefer iptali varsa açık): mesaj metni, İETT kayıt saati ve kaynak; aynı uçtan (ilk durak) kalkan diğer seferlerin iptalleri saate en yakın 5 tanesi durak ve saatle listelenir (ters uç ve durağı ayrıştırılamayan duyurular gösterilmez). Duyurular yalnız İETT hatları (otobüs, metrobüs) içindir; sıralamaya etkisi yoktur.
 - **Bilinen sınırlar:** Duyuru metni ayrıştırılamayan sefer iptalleri (`stop`/`time` boş) yalnız bilgi olarak sayılır. Servis tarihsiz olduğundan duyuru "bugün"e ait kabul edilir; başka güne ait planlarda da gösterilir.

@@ -25,8 +25,11 @@ router = APIRouter()
 
 logger = logging.getLogger(__name__)
 
-# 🚀 15 SANİYELİK İETT ÖNBELLEĞİ (CACHE SİSTEMİ)
-iett_cache = TTLCache(maxsize=100, ttl=15)
+# 🚀 İETT ÖNBELLEĞİ: başarılı yanıt BASARI_ONBELLEK_SN (15 sn), hata HATA_ONBELLEK_SN (60 sn) geçerlidir. Kayıt, ikisinden uzun olanı kadar tutulur;
+# geçerlilik `iett_durum` içinde kaydın yaşına göre denetlenir. (İETT canlı servisi saatte 100 isteğe sınırlı: hata tekrar tekrar denenmemeli.)
+BASARI_ONBELLEK_SN = 15
+HATA_ONBELLEK_SN = 60                # başarısız çağrı bu kadar sn tekrarlanmaz (fırtına etkisi; servis sınırı/engeli uzamasın)
+iett_cache = TTLCache(maxsize=100, ttl=max(BASARI_ONBELLEK_SN, HATA_ONBELLEK_SN))
 
 # 🚗 OTOBÜS GEÇMİŞİ: her aracın (hat_kodu + kapı no ile) SON bilinen konumunu,
 # zamanını ve eşleştiği durak sıra numarasını tutuyoruz. Bu, iki şeyi sağlıyor:
@@ -126,7 +129,6 @@ SOAP_URL = "https://api.ibb.gov.tr/iett/FiloDurum/SeferGerceklesme.asmx"
 SOAP_ZAMAN_ASIMI = (3.05, 8)         # (bağlanma, okuma) sn: servis yanıt vermezse istek sonsuz beklemez
 SOAP_DENEME = 3                      # toplam deneme sayısı (üstel geri çekilmeyle: 0,3 sn, 0,6 sn)
 HIZLI_ZAMAN_ASIMI = (2, 2.5)         # rota planındaki canlı arama: servis yavaşsa plan beklemez
-HATA_ONBELLEK_SN = 5                 # başarısız çağrı bu kadar sn tekrarlanmaz (fırtına etkisi)
 _iett_kilit = threading.Lock()
 iett_son = {"ok": None, "an": None}          # son canlı veri denemesinin sonucu (/health gösterir)
 
@@ -167,12 +169,14 @@ def _iett_istegi(hat_kodu: str, deneme: int = SOAP_DENEME, zaman_asimi=SOAP_ZAMA
 
 
 def iett_durum(hat_kodu: str, hizli: bool = False) -> dict:
-    """{"araclar": [...], "erisilemiyor": bool}. Başarılı yanıt 15 sn, hata yalnızca HATA_ONBELLEK_SN sn önbelleklenir.
+    """{"araclar": [...], "erisilemiyor": bool}. Başarılı yanıt BASARI_ONBELLEK_SN (15 sn), hata HATA_ONBELLEK_SN (60 sn) önbelleklenir.
     `hizli`: tek deneme, kısa zaman aşımı (kullanıcıyı bekleten yollar için: rota planı); önbellek aynıdır."""
     with _iett_kilit:
         kayit = iett_cache.get(hat_kodu)
-    if kayit is not None and (not kayit["erisilemiyor"] or time.monotonic() - kayit["an"] < HATA_ONBELLEK_SN):
-        return kayit
+    if kayit is not None:
+        yas = time.monotonic() - kayit["an"]
+        if yas < (HATA_ONBELLEK_SN if kayit["erisilemiyor"] else BASARI_ONBELLEK_SN):
+            return kayit
     try:
         araclar = _iett_istegi(hat_kodu, 1, HIZLI_ZAMAN_ASIMI) if hizli else _iett_istegi(hat_kodu)
         kayit = {"araclar": araclar, "erisilemiyor": False, "an": time.monotonic()}

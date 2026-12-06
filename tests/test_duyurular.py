@@ -53,6 +53,8 @@ def test_duzenle_turleri_saat_ve_sefer_ayristirma():
     assert d["11H"][0]["kind"] == "trip" and d["11H"][0]["stop"] == "TEPEÜSTÜ" and d["11H"][0]["time"] == "20:10"
     assert d["11US"][0]["time"] == "08:05" and d["11US"][0]["recorded_at"] == "04:04"      # tek haneli saatler 0'la tamamlanır
     assert d["129L"][0]["kind"] == "trip" and d["129L"][0]["stop"] is None                   # ayrıştırılamayan sefer duyurusu yine de korunur
+    bos = duyurular.duzenle([{"HATKODU": "132P", "TIP": "Sefer", "MESAJ": "  dan Saat 20:12 de hareket etmesi planlanan seferimiz yapilamayacaktir."}])
+    assert bos["132P"][0]["stop"] is None and bos["132P"][0]["time"] == "20:12"              # durak adı boş gelen gerçek duyuru
 
 
 def test_indir_hata_turleri():
@@ -79,13 +81,16 @@ def test_etap_icin_eslesen_sefer_iptali_once_gelir_digerleri_sinirli():
     assert e[0]["trip_match"] is True
     e = duyurular.etap_icin("11H", "TEPEÜSTÜ", 20 * 3600 + 12 * 60)                # 2 dk fark: eşleşmez, yine de bilgi olarak listelenir
     assert len(e) == 1 and e[0]["trip_match"] is False
-    e = duyurular.etap_icin("11H", "BAŞKA DURAK", 20 * 3600 + 10 * 60)             # durak farklı
-    assert e[0]["trip_match"] is False
+    assert duyurular.etap_icin("11H", "BAŞKA DURAK", 20 * 3600 + 10 * 60) == []    # başka uçtan kalkan sefer: iptal listelenmez
     # güzergah duyurusu her etapta; sefer iptalleri sınırlı
     assert [x["kind"] for x in duyurular.etap_icin("10B", "X", 0)] == ["line"]
     assert duyurular.etap_icin("34", "X", 0) == [] and duyurular.hat_duyurulari(None) == []
-    duyurular._durum["veri"]["ZZ"] = [dict(kind="trip", message=str(i), recorded_at=None, stop=None, time=None) for i in range(9)]
-    assert len(duyurular.etap_icin("zz", "X", 0)) == duyurular.EN_COK_SEFER_DUYURUSU
+    duyurular._durum["veri"]["ZZ"] = [dict(kind="trip", message=str(i), recorded_at=None, stop="X", time=f"{20 + i // 6}:{i % 6 * 10:02d}") for i in range(9)]
+    duyurular._durum["veri"]["ZZ"].append(dict(kind="trip", message="durak yok", recorded_at=None, stop=None, time="20:00"))      # ayrıştırılamayan: gösterilmez
+    duyurular._durum["veri"]["ZZ"].append(dict(kind="trip", message="ters uç", recorded_at=None, stop="Y", time="22:00"))          # başka uç: gösterilmez
+    z = duyurular.etap_icin("zz", "X", 22 * 3600)
+    assert len(z) == duyurular.EN_COK_SEFER_DUYURUSU and all(x["stop"] == "X" for x in z)
+    assert z[0]["time"] == "22:00" or abs(duyurular._saat_sn(z[0]["time"]) - 22 * 3600) <= abs(duyurular._saat_sn(z[-1]["time"]) - 22 * 3600)   # saate en yakın önce
 
 
 def test_yenileme_basari_hata_araligi_ve_bayat_veri(monkeypatch):

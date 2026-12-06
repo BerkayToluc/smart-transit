@@ -118,7 +118,8 @@ export const tr = {
     seferIptal: "Bu sefer iptal edilmiş olabilir",
     seferIptalDetay: (saat: string, durak: string) => `${durak} duraktan ${saat}'de kalkacak sefer için iptal duyurusu var.`,
     hatDuyurusu: "Hat duyurusu",
-    digerSeferler: (n: number) => (n === 1 ? "Bu hatta bugün 1 başka seferin iptal duyurusu var" : `Bu hatta bugün ${n} başka seferin iptal duyurusu var`),
+    digerSeferler: (n: number) => (n === 1 ? "Bu yönde bugün 1 başka seferin iptal duyurusu var" : `Bu yönde bugün ${n} başka seferin iptal duyurusu var`),
+    digerSeferSatir: (saat: string, durak: string) => `${durak} · ${saat}`,
     kayit: (saat: string) => `İETT kaydı ${saat}`,
     kaynak: "Kaynak: İETT",
   },
@@ -161,7 +162,7 @@ export const tr = {
     planli: (liste: string) => `: planlı kalkış ${liste}`,
     seferYok: ": bugün başka sefer görünmüyor",
     sure: (dk: number) => `Biniş ile iniş arası tarifede yaklaşık ${dk} dk.`,
-    yenilenir: "Canlı veri, 10 saniyede bir yenilenir.",
+    yenilenir: "Canlı veri, 20 saniyede bir yenilenir.",
   },
   durak: {
     geri: "← Rota planla",

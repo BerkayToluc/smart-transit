@@ -17,5 +17,6 @@ COPY data ./data
 # graf.pkl zorunlu; guzergah.pkl (resmî otobüs çizgileri) varsa alınır (joker: dosya yoksa da derleme düşmez)
 COPY gtfs_data/graf.pkl gtfs_data/guzergah.pk[l] ./gtfs_data/
 
-# Cloud Run PORT değişkenini verir; tek işçi (graf bellekte tek kopya)
-CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1"]
+# Cloud Run PORT değişkenini verir; tek işçi (graf bellekte tek kopya).
+# --proxy-headers/--forwarded-allow-ips: istemci IP'si X-Forwarded-For'dan okunur; yoksa Cloud Run'da herkes tek IP görünür ve hız sınırı (app/guvenlik.py) tüm kullanıcılar için ortak olur.
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1 --proxy-headers --forwarded-allow-ips '*'"]
