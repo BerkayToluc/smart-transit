@@ -319,6 +319,7 @@ export default function RotaPlanla() {
                   onSecim={(nokta) => setBas((y) => ({ ...y, nokta }))}
                   konumumDestegi
                   onKonumum={konumum}
+                  enterTusu="next"
                 />
                 <YerAlani
                   secili={!!bit.nokta}
@@ -330,6 +331,7 @@ export default function RotaPlanla() {
                   googleHazir={isLoaded}
                   onDeger={(metin) => setBit((y) => ({ ...y, metin }))}
                   onSecim={(nokta) => setBit((y) => ({ ...y, nokta }))}
+                  enterTusu="go"
                 />
               </div>
               <button

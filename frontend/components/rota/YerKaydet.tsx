@@ -70,7 +70,7 @@ export default function YerKaydet({ yer, depo, onEv, onIs, onFavori, onFavoriKal
         aria-label={t.yer.kaydet}
         title={t.yer.kaydet}
         onClick={() => setAcik((a) => !a)}
-        className={`grid h-10 w-10 place-items-center rounded-full text-xl transition-colors hover:bg-yuzey-2 ${favori || depo.ev?.id === yer.id || depo.is?.id === yer.id ? "text-iskele" : "text-murekkep-2"}`}
+        className={`grid h-11 w-11 place-items-center rounded-full text-xl transition-colors hover:bg-yuzey-2 ${favori || depo.ev?.id === yer.id || depo.is?.id === yer.id ? "text-iskele" : "text-murekkep-2"}`}
       >
         <Yerimi />
       </button>

@@ -27,7 +27,7 @@ export const en: Mesajlar = {
     nereyeNereden: "From and to",
     nereden: "From",
     nereye: "To",
-    neredenYerTutucu: "From: address, place or lat,lng",
+    neredenYerTutucu: "From: address, place",
     nereyeYerTutucu: "To",
     degistir: "Swap origin and destination",
     kayitliGrup: "Go to saved places",

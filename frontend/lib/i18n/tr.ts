@@ -27,7 +27,7 @@ export const tr = {
     nereyeNereden: "Nereden nereye",
     nereden: "Nereden",
     nereye: "Nereye",
-    neredenYerTutucu: "Nereden: adres, yer ya da enlem,boylam",
+    neredenYerTutucu: "Nereden: adres, yer",
     nereyeYerTutucu: "Nereye",
     degistir: "Başlangıç ve varışı değiştir",
     kayitliGrup: "Kayıtlı yerlere git",

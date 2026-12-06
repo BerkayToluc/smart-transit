@@ -25,7 +25,7 @@ export function ZamanSecici({ zaman, onDegis }: { zaman: ZamanDurumu; onDegis: (
             role="radio"
             aria-checked={zaman.tip === id}
             onClick={() => onDegis({ tip: id, deger: id !== "simdi" && !zaman.deger ? istanbulSimdi() : zaman.deger })}
-            className={`flex-1 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors ${
+            className={`min-h-11 flex-1 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors md:min-h-0 ${
               zaman.tip === id ? "bg-iskele text-[#2a1a00]" : "text-murekkep-2 hover:text-murekkep"
             }`}
           >
@@ -67,7 +67,7 @@ export function TercihSecici({ tercih, onDegis }: { tercih: Tercih; onDegis: (t:
           role="radio"
           aria-checked={tercih === id}
           onClick={() => onDegis(id)}
-          className={`flex-1 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${
+          className={`min-h-11 flex-1 rounded-full px-3 py-1.5 text-sm font-semibold transition-colors md:min-h-0 ${
             tercih === id ? "bg-murekkep text-yuzey" : "text-murekkep-2 hover:text-murekkep"
           }`}
         >
@@ -97,7 +97,7 @@ export function ModSecici({ secili, onDegis }: { secili: Set<Mod>; onDegis: (s: 
         type="button"
         aria-expanded={acik}
         onClick={() => setAcik((a) => !a)}
-        className="flex w-full items-center justify-between rounded-xl bg-yuzey-2 px-3.5 py-2.5 text-left"
+        className="flex min-h-11 w-full items-center justify-between rounded-xl bg-yuzey-2 px-3.5 py-2.5 text-left"
       >
         <span className="text-sm font-semibold text-murekkep">{t.kontrol.moduSecici.baslik}</span>
         <span className="flex items-center gap-1.5 text-[13px] text-murekkep-2">
@@ -119,7 +119,7 @@ export function ModSecici({ secili, onDegis }: { secili: Set<Mod>; onDegis: (s: 
                   type="button"
                   aria-pressed={acikTur}
                   onClick={() => degistir(m.id)}
-                  className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[13px] font-medium transition-colors ${
+                  className={`flex min-h-10 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[13px] font-medium transition-colors md:min-h-0 ${
                     acikTur
                       ? "border-transparent bg-yuzey-2 text-murekkep"
                       : "border-cizgi bg-transparent text-murekkep-3 line-through decoration-murekkep-3/50"
