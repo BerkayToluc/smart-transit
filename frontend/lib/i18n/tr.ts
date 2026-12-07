@@ -260,6 +260,53 @@ export const tr = {
       modes: "Ulaşım türü",
     } as Record<string, string>,
   },
+  gizlilik: {
+    baglanti: "Gizlilik",
+    baslik: "Gizlilik ve veri kullanımı",
+    geri: "Rota planlayıcıya dön",
+    guncelleme: "Son güncelleme: 7 Aralık 2026",
+    ozet: "SmartTransit kâr amacı gütmeyen bir deneme projesidir. Hesap, kayıt ya da reklam yoktur; çerez bırakmaz ve izleme ya da analitik aracı kullanmaz. Bu sayfa, uygulamanın neyi nerede sakladığını ve kimlerle paylaştığını anlatır.",
+    bolumler: [
+      {
+        baslik: "Cihazınızda saklananlar",
+        metin: [
+          "Tarayıcınızın yerel depolamasında şunlar tutulur: arayüz dili, açık/koyu tema seçimi ve kaydettiğiniz yerler (ev, iş, favoriler, son aramalar).",
+          "Bu bilgiler yalnızca sizin cihazınızda kalır, sunucumuza gönderilmez. Kayıtlı yerler menüsünden silebilir ya da tarayıcı verilerini temizleyerek kaldırabilirsiniz.",
+        ],
+      },
+      {
+        baslik: "Sunucuya gönderilenler",
+        metin: [
+          "Rota ararken başlangıç ve varış koordinatları, seçtiğiniz saat ve tercihler (ulaşım türleri, en az aktarma gibi) arka uç sunucusuna gönderilir ve yanıt hazırlanırken kullanılır. Uygulama bu istekleri veritabanına yazmaz.",
+          "\"Konumumu kullan\" düğmesine basarsanız tarayıcınız izin ister; izin verirseniz konumunuz yalnızca o rota için başlangıç noktası olarak kullanılır. İzni tarayıcı ayarlarından her zaman geri alabilirsiniz.",
+          "Barındırma sağlayıcıları, hizmetin çalışması için standart erişim günlükleri (IP adresi, istek zamanı, istek adresi) tutabilir.",
+        ],
+      },
+      {
+        baslik: "Üçüncü taraf hizmetler",
+        metin: [
+          "Google Maps: harita ve yer arama önerileri için kullanılır. Yazdığınız yer adları, haritada gezdiğiniz alan ve IP adresiniz Google'a gider; Google kendi koşullarına göre çerez ya da benzeri teknolojiler kullanabilir. Ayrıntı için Google Gizlilik Politikası ve Google Maps Platformu koşulları geçerlidir.",
+          "Vercel (ön yüz) ve Google Cloud (arka uç) uygulamayı barındırır. Neon veritabanında hat ve durak tabloları bulunur, kullanıcı verisi bulunmaz.",
+          "Canlı otobüs bilgisi açıkken sunucu İETT servisinden hat bazında veri alır; sizinle ilgili hiçbir bilgi İETT'ye gönderilmez.",
+        ],
+      },
+      {
+        baslik: "Yurt dışında işleme",
+        metin: ["Google, Vercel ve barındırma sağlayıcılarının sunucuları yurt dışında olabilir; yukarıda anlatılan veriler bu sunucularda işlenebilir."],
+      },
+      {
+        baslik: "Haklarınız ve iletişim",
+        metin: [
+          "6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini ya da silinmesini isteme gibi haklara sahipsiniz. Uygulama sizi tanıyan bir hesap tutmadığı için bu verilerin çoğu zaten yalnızca kendi cihazınızdadır.",
+          "Sorularınız için projenin GitHub sayfasından (Issues bölümü) bize ulaşabilirsiniz. Lütfen kişisel bilgilerinizi herkese açık bir konuya yazmayın.",
+        ],
+      },
+      {
+        baslik: "Değişiklikler",
+        metin: ["Bu metin uygulamadaki değişikliklere göre güncellenebilir; son güncelleme tarihi sayfanın başında yazar. Bu sayfa hukuki danışmanlık değildir."],
+      },
+    ],
+  },
 };
 
 export type Mesajlar = typeof tr;

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useGoogleHarita } from "@/lib/google";
 import { istanbulSaati } from "@/lib/format";
@@ -495,6 +496,11 @@ export default function RotaPlanla() {
             )}
           </section>
           {osmAtfi && <p className="mt-4 px-5 text-[11px] text-murekkep-3">{t.harita.osmAtif}</p>}
+          <p className="mt-2 px-5">
+            <Link href="/gizlilik" className="inline-flex min-h-11 items-center text-[12px] text-murekkep-2 underline underline-offset-4 hover:text-murekkep">
+              {t.gizlilik.baglanti}
+            </Link>
+          </p>
         </div>
       </Cekmece>
     </>
