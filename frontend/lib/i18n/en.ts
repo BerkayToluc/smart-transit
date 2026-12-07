@@ -260,4 +260,51 @@ export const en: Mesajlar = {
       modes: "Transport mode",
     },
   },
+  gizlilik: {
+    baglanti: "Privacy",
+    baslik: "Privacy and data use",
+    geri: "Back to the journey planner",
+    guncelleme: "Last updated: 7 December 2026",
+    ozet: "SmartTransit is a non-profit experimental project. There are no accounts, sign-ups or ads; it sets no cookies and uses no tracking or analytics tools. This page explains what the app stores and who it shares data with.",
+    bolumler: [
+      {
+        baslik: "What stays on your device",
+        metin: [
+          "Your browser's local storage holds the interface language, the light/dark theme choice and the places you save (home, work, favourites, recent searches).",
+          "This stays on your device and is not sent to our server. You can delete saved places from the saved places menu or clear your browser data.",
+        ],
+      },
+      {
+        baslik: "What is sent to the server",
+        metin: [
+          "When you search for a route, the start and end coordinates, the time and your preferences (modes, fewest transfers and so on) are sent to the back-end server and used to build the answer. The app does not write these requests to a database.",
+          "If you press \"Use my location\", your browser asks for permission; if you allow it, your location is used only as the start point for that route. You can withdraw the permission in your browser settings at any time.",
+          "Hosting providers may keep standard access logs (IP address, request time, request address) to run the service.",
+        ],
+      },
+      {
+        baslik: "Third-party services",
+        metin: [
+          "Google Maps: used for the map and place search suggestions. The place names you type, the area you view and your IP address go to Google, which may use cookies or similar technologies under its own terms. Google's Privacy Policy and the Google Maps Platform terms apply.",
+          "Vercel (front end) and Google Cloud (back end) host the app. The Neon database holds line and stop tables, not user data.",
+          "When live bus data is on, the server fetches data per line from the İETT service; nothing about you is sent to İETT.",
+        ],
+      },
+      {
+        baslik: "Processing abroad",
+        metin: ["The servers of Google, Vercel and the hosting providers may be located abroad; the data described above may be processed there."],
+      },
+      {
+        baslik: "Your rights and contact",
+        metin: [
+          "Under Article 11 of the Turkish Personal Data Protection Law (No. 6698) you have rights such as learning whether your data is processed and asking for it to be corrected or deleted. The app keeps no account that identifies you, so most of this data is only on your own device.",
+          "For questions and requests, you can reach us by e-mail:",
+        ],
+      },
+      {
+        baslik: "Changes",
+        metin: ["This text may be updated as the app changes; the last update date is at the top of the page. This page is not legal advice."],
+      },
+    ],
+  },
 };
