@@ -298,7 +298,7 @@ export const tr = {
         baslik: "Haklarınız ve iletişim",
         metin: [
           "6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini ya da silinmesini isteme gibi haklara sahipsiniz. Uygulama sizi tanıyan bir hesap tutmadığı için bu verilerin çoğu zaten yalnızca kendi cihazınızdadır.",
-          "Sorularınız için projenin GitHub sayfasından (Issues bölümü) bize ulaşabilirsiniz. Lütfen kişisel bilgilerinizi herkese açık bir konuya yazmayın.",
+          "Sorularınız ve başvurularınız için e-posta ile ulaşabilirsiniz:",
         ],
       },
       {

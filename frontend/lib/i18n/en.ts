@@ -298,7 +298,7 @@ export const en: Mesajlar = {
         baslik: "Your rights and contact",
         metin: [
           "Under Article 11 of the Turkish Personal Data Protection Law (No. 6698) you have rights such as learning whether your data is processed and asking for it to be corrected or deleted. The app keeps no account that identifies you, so most of this data is only on your own device.",
-          "For questions, contact us through the project's GitHub page (Issues). Please do not post personal information in a public issue.",
+          "For questions and requests, you can reach us by e-mail:",
         ],
       },
       {
