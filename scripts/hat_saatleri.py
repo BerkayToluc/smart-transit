@@ -7,6 +7,7 @@ imkânsız hızlar üretir. Bu araç, o tür aralıkları (varsayılan 80 km/s �
 Kullanım (proje kökünden; gtfs_data/graf.pkl hazır olmalı):
     python scripts/hat_saatleri.py --hat 145T --saat 08:30
     python scripts/hat_saatleri.py --hat 145T 34BZ --saat 08:30 --esik 70
+    python scripts/hat_saatleri.py --tara                    # tüm örüntüler: şüpheli aralık sayısı ve en kötü hatlar (düzeltme öncesi/sonrası karşılaştırma)
 """
 import argparse
 import os
@@ -50,9 +51,41 @@ def satirlar(g, patern, sefer: int, esik_kmh: float = 80.0) -> list:
     return sonuc
 
 
+def tara(g, esik_kmh: float, en_kotu: int) -> int:
+    """Her örüntünün ilk seferinde `esik_kmh` üstü aralıkları sayar; özet ve en kötü hatları yazar."""
+    n_patern = n_supheli_patern = n_aralik = n_toplam_aralik = 0
+    hatlar = {}                      # hat kısa adı -> [şüpheli aralık sayısı, en yüksek hız, km, dk, nerede]
+    for p in g.paternler:
+        if not p.kalkis or not p.kalkis[0] or len(p.duraklar) < 2:
+            continue
+        n_patern += 1
+        rows = satirlar(g, p, 0, esik_kmh)
+        n_toplam_aralik += len(rows) - 1
+        sup = [(i, r) for i, r in enumerate(rows) if r["supheli"]]
+        if not sup:
+            continue
+        n_supheli_patern += 1
+        n_aralik += len(sup)
+        ad = g.hat_kisa[p.hat]
+        i, r = max(sup, key=lambda x: (x[1]["hiz_kmh"] or 1e9))
+        k = hatlar.setdefault(ad, [0, 0.0, 0.0, 0.0, ""])
+        k[0] += len(sup)
+        if (r["hiz_kmh"] or 1e9) > k[1]:
+            dk = (r["saat_sn"] - rows[i - 1]["saat_sn"]) / 60
+            k[1], k[2], k[3], k[4] = r["hiz_kmh"] or 1e9, r["km"] or 0.0, dk, f"{rows[i - 1]['ad']} -> {r['ad']}"
+    print(f"{n_patern} örüntü tarandı ({n_toplam_aralik} durak aralığı, her örüntünün ilk seferi); eşik {esik_kmh:.0f} km/s")
+    print(f"şüpheli aralığı olan örüntü: {n_supheli_patern} (%{100 * n_supheli_patern / max(n_patern, 1):.1f}); şüpheli aralık: {n_aralik} (%{100 * n_aralik / max(n_toplam_aralik, 1):.2f})")
+    print(f"şüpheli aralığı olan hat sayısı: {len(hatlar)}")
+    for ad, (n, hiz, km, dk, nerede) in sorted(hatlar.items(), key=lambda x: -x[1][1])[:en_kotu]:
+        print(f"  {ad:8} {n:3} aralık, en kötü {hiz:7.0f} km/s ({km:5.2f} km, {dk:4.1f} dk): {nerede}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--hat", nargs="+", required=True, help="hat kısa adları (örn. 145T 34BZ)")
+    ap.add_argument("--hat", nargs="+", help="hat kısa adları (örn. 145T 34BZ)")
+    ap.add_argument("--tara", action="store_true", help="tüm örüntüleri tara (her örüntünün ilk seferi); şüpheli aralık özeti ve en kötü hatlar")
+    ap.add_argument("--en-kotu", type=int, default=15, help="--tara: listelenecek en kötü hat sayısı")
     ap.add_argument("--saat", default="08:30", help="bu saatten sonraki ilk sefer (varsayılan 08:30)")
     ap.add_argument("--esik", type=float, default=80.0, help="bu hızın (km/s) üstündeki aralıklar işaretlenir")
     ap.add_argument("--graf", default=GRAF)
@@ -62,6 +95,10 @@ def main(argv=None) -> int:
     if g is None:
         print(f"{a.graf} okunamadı.")
         return 1
+    if a.tara:
+        return tara(g, a.esik, a.en_kotu)
+    if not a.hat:
+        ap.error("--hat ya da --tara gerekli")
     for hat in a.hat:
         hatlar = [i for i, k in enumerate(g.hat_kisa) if k == hat]
         if not hatlar:
