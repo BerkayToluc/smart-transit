@@ -29,7 +29,7 @@ from app.gtfs.models import (
     GtfsCalendar, GtfsFeed, GtfsFrequency, GtfsRoute, GtfsStop, GtfsStopTime, GtfsTransfer, GtfsTrip,
 )
 
-SURUM = 1                    # pickle düzeni değişince artırılır
+SURUM = 2                    # pickle düzeni ya da graf içeriğini üreten kural (ara durak saati doldurma) değişince artırılır
 GUN_SANIYE = 86400
 _GUNLER = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
 IZGARA_M = 500.0             # durak arama izgara_hucresı hücre boyutu
@@ -120,8 +120,12 @@ def _gun_maskesi(c: GtfsCalendar) -> int:
     return sum(1 << i for i, ad in enumerate(_GUNLER) if getattr(c, ad))
 
 
-def _saatleri_tamamla(arr: list, dep: list) -> bool:
-    """Boş (None) ara saatleri doğrusal enterpolasyonla doldurur; baş/son saat yoksa False."""
+def _saatleri_tamamla(arr: list, dep: list, mesafe: list = None) -> bool:
+    """Boş (None) ara saatleri doldurur; baş/son saat yoksa False.
+
+    `mesafe` (ilk duraktan her durağa kadar kümülatif yol boyu mesafe, m) verilirse boşluk, iki bilinen saat arasında MESAFE oranıyla doldurulur
+    (araç aralıkta sabit hızla gider); böylece uzun ekspres kesim + sık şehir içi duraklar gibi eşit olmayan aralıklarda imkânsız hızlar çıkmaz.
+    Verilmezse ya da iki bilinen durak arasındaki mesafe sıfırsa durak SIRASINA göre doğrusal doldurulur. Bilinen saatler asla değişmez."""
     n = len(arr)
     for i in range(n):
         if arr[i] is None and dep[i] is not None:
@@ -140,12 +144,24 @@ def _saatleri_tamamla(arr: list, dep: list) -> bool:
             if j >= n:
                 return False
             sol, sag = zaman[i - 1], zaman[j]
+            toplam = (mesafe[j] - mesafe[i - 1]) if mesafe is not None else 0
             for k in range(i, j):
-                zaman[k] = sol + (sag - sol) * (k - i + 1) // (j - i + 1)
+                if toplam > 0:
+                    zaman[k] = sol + int((sag - sol) * (mesafe[k] - mesafe[i - 1]) / toplam)
+                else:
+                    zaman[k] = sol + (sag - sol) * (k - i + 1) // (j - i + 1)
                 arr[k] = dep[k] = zaman[k]
             i = j
         i += 1
     return True
+
+
+def _kumulatif_mesafe(g: "Graf", duraklar: list) -> list:
+    """Sefer durak sırası boyunca ilk duraktan her durağa yol boyu (ardışık kuş uçuşu toplamı) mesafe, m."""
+    kum = [0.0]
+    for a, b in zip(duraklar, duraklar[1:]):
+        kum.append(kum[-1] + mesafe_m(g.durak_lat[a], g.durak_lon[a], g.durak_lat[b], g.durak_lon[b]))
+    return kum
 
 
 def kur(session: Session, *, log=lambda m: None) -> Graf:
@@ -205,7 +221,9 @@ def kur(session: Session, *, log=lambda m: None) -> Graf:
             if i is None:
                 continue
             duraklar.append(i); binme.append(pk == 0); inme.append(dr == 0); arr.append(a); dep.append(d)
-        if len(duraklar) < 2 or not _saatleri_tamamla(arr, dep):
+        # mesafe yalnızca saati boş durak varsa hesaplanır (milyonlarca satırda gereksiz iş olmasın)
+        mesafe = _kumulatif_mesafe(g, duraklar) if (None in arr or None in dep) else None
+        if len(duraklar) < 2 or not _saatleri_tamamla(arr, dep, mesafe):
             return
         # saatler artan olmalı (bozuk satırlar planlamayı bozmasın)
         for k in range(1, len(arr)):

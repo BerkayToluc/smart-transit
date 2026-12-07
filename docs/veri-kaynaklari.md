@@ -402,3 +402,12 @@ metrobüs hatları dahil). Seyrek duraklı metrobüsü Google Directions'a oturt
 - **Uygulama:** `app/tatil.py` `servis_gunu(tarih)`: hafta içi (Pzt-Cuma) bir resmî tatil 6 (Pazar) döner; Cumartesi tatili Cumartesi, Pazar Pazar kalır. Planlayıcı (`/api/plan`, kalkışa ve varışa göre), durak sayfası ve
   "yaklaşan" bunu kullanır; yani tatil günlerinde İETT, Metro, Marmaray, vapur dahil tüm tarifeler Pazar tarifesine döner.
 - **Yıllık bakım:** yeni yılın tatilleri `tatiller.json`'a eklenmezse o yıl tatiller sessizce yok sayılır; `/health` `tatil_takvimi` bugünün yılı kapsam dışıysa `eski` der (Aralık'ta bir sonraki yılı ekleyin).
+
+## İETT ara durak saatlerinin doldurulması (#115)
+`stop_times`'ta saati boş duraklar graf kurulurken (`app/routing/graph.py`, `_saatleri_tamamla`) doldurulur. Eski kural durak SIRASINA göre eşit
+aralıktı; durak aralıkları eşit olmayan hatlarda (uzun ekspres kesim + sık şehir içi duraklar) imkânsız hızlar üretiyordu (ör. 145T SİTELER → TOPKAPI
+20,65 km, 2,9 dk). Yeni kural: bilinen iki saat arasındaki duraklar, yol boyu (ardışık kuş uçuşu toplamı) mesafe oranıyla doldurulur; mesafe sıfırsa
+eski kural. Bilinen saatler değişmez. Sınır: araç aralıkta sabit hızlı sayılır (duraklama ve trafik bilinmez). Graf `SURUM` 2'ye çıktı: eski `graf.pkl` kullanılmaz,
+yeniden üretilmelidir (`scripts/build_gtfs.py rota ...`).
+
+Etkiyi ölçmek için: `python scripts/hat_saatleri.py --tara` (tüm örüntülerin ilk seferinde 80 km/s üstü aralıkları sayar, en kötü hatları listeler).

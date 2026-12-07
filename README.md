@@ -49,7 +49,7 @@ Gösterilen saatler **planlı tarifedir**, anlık gerçekleşen sefer değildir.
 **Bilinen sınırlar (dürüstçe):**
 
 - Veri bir anlık görüntüdür. İETT'nin sonradan yaptığı tarife değişiklikleri yansımayabilir.
-- İETT'nin GTFS beslemesinde bazı hatlarda yalnızca uç durakların saati vardır; aradaki duraklar sıraya göre doldurulur. Uzun ve seyrek duraklı bazı hatlarda ara durak saatleri tam gerçeği yansıtmayabilir.
+- İETT'nin GTFS beslemesinde bazı hatlarda yalnızca uç durakların saati vardır; aradaki duraklar, bilinen iki saat arasında yol boyu mesafe oranıyla (sabit hız varsayımıyla) doldurulur. Trafik ve duraklama süreleri bilinmediği için ara durak saatleri yaklaşık değerlerdir.
 - T5/M5/M4 hafta sonu sıklıkları sefer sayısından yaklaşık hesaplanmıştır.
 - Metro hatlarının bir kısmı eski beslemeden gelir, güncel sıklıkla birebir uyuşmayabilir.
 - Vapurda yalnızca Şehir Hatları vardır; deniz otobüsü ve özel işletmeler kapsam dışıdır. Bayram arifeleri ve idari izin günleri modellenmemiştir.
